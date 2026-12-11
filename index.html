@@ -24,6 +24,8 @@
 <meta name="claude:search" content="A pixel RPG in the style of a mobile MMORPG with a large open world: village, forest, mountains, lake, swamp, desert, snow, volcano, a rainbow realm, the moon and an underwater dungeon. Tap to walk, chop wood, mine ore, fish, cook and fight monsters. Visible weapons and armor, crafting, bosses, pets, three characters and a rebirth system.">
 
 <meta name="claude:search" content="A pixel RPG in the style of a mobile MMORPG with a large open world: village, forest, mountains, lake, swamp, desert, snow, volcano, a rainbow realm, the moon and an underwater dungeon. Tap to walk, chop wood, mine ore, fish, cook and fight monsters. Visible weapons and armor, crafting, bosses, pets, three characters and a rebirth system.">
+
+<meta name="claude:search" content="A pixel RPG in the style of a mobile MMORPG with a large open world: village, forest, mountains, lake, swamp, desert, snow, volcano, a rainbow realm, the moon and an underwater dungeon. Tap to walk, chop wood, mine ore, fish, cook and fight monsters. Visible weapons and armor, crafting, bosses, pets, three characters and a rebirth system.">
 <style>
 /* VOICE: verspielt, gemütlich, Pixel-Abenteuer
    IDEA: ein Handheld-RPG-Bildschirm mit Holz-und-Stein-Rahmen
@@ -810,18 +812,19 @@ function strike(m,mult=1,sure=false){if(m.dead)return;const wh=S.cls==='mage'&&P
   if(S.rb)emit(cx,cy,4,{c:['#e0b0ff','#ffffff'],sp:90,up:60,s:2});
   if(m.t==='leprechaun'){const g=ri(8,25);S.coins+=g;floatT(m.px+.5,m.py-.7,`+${g} 🪙`,'#ffd54a');emit(cx,cy,10,{c:['#ffd030','#fff4b0','#c89010'],sp:120,up:140,s:2.5})}
   addXp('melee',real*4);addXp('hp',real*1.4,true);
+  sfx(sure?'skillHit':S.cls==='archer'?'arrowHit':S.cls==='mage'?'boltHit':'swordHit');
   if(m.hp<=0)kill(m)}
- else{splats.push({x:m.px+.5,y:m.py+.3,v:0,c:'#1e5bb8',t:0});emit(cx,cy,3,{c:['#ddd'],sp:50,s:1.5})}}
+ else{splats.push({x:m.px+.5,y:m.py+.3,v:0,c:'#1e5bb8',t:0});emit(cx,cy,3,{c:['#ddd'],sp:50,s:1.5});sfx(S.cls==='archer'?'arrowMiss':S.cls==='mage'?'boltMiss':'swordMiss')}}
 /* Pfeile fliegen als Geschosse und lenken zum Ziel */
 const arrows=[];
-function shoot(m,o={}){const sx=P.px*TS+16+P.face*10,sy=P.py*TS+12,a=o.ang!==undefined?o.ang:Math.atan2(m.py*TS+16-sy,m.px*TS+16-sx),v=o.v||380;
+function shoot(m,o={}){if(!o.skill&&!o.pierce)sfx(o.bolt?'boltCast':'bowShot');const sx=P.px*TS+16+P.face*10,sy=P.py*TS+12,a=o.ang!==undefined?o.ang:Math.atan2(m.py*TS+16-sy,m.px*TS+16-sx),v=o.v||380;
  arrows.push({x:sx,y:sy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,m,t:0,skill:!!o.skill,pierce:!!o.pierce,bolt:!!o.bolt,mult:o.mult||1})}
 /* Suchpfeile: ×1,3 ohne Wiedergeburt, steigt pro Wiedergeburt linear bis ×5 bei 50 */
 const skMultAt=r=>+(r<=MAXRB?1.3+r*3.7/MAXRB:5+(r-MAXRB)*.1).toFixed(2),skMult=()=>skMultAt(S.rb);
 function skill(){if(S.cls!=='archer')return;if(P.scd>0){msg(`Seeking Arrows ready in ${P.scd.toFixed(1)} s.`);return}
  const zone=zoneOf(P.y),ts=mons.filter(m=>!m.dead&&zoneOf(m.y)===zone&&Math.hypot(m.x-P.x,m.y-P.y)<=9).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y)).slice(0,3);
  if(!ts.length){msg('No monsters in range for Seeking Arrows.');return}
- P.scd=SKCD;shake=Math.max(shake,1.5);P.act=.4;P.tool='bow';P.glow=.6;P.face=ts[0].x>=P.x?1:-1;
+ P.scd=SKCD;sfx('seek');shake=Math.max(shake,1.5);P.act=.4;P.tool='bow';P.glow=.6;P.face=ts[0].x>=P.x?1:-1;
  for(let i=0;i<3;i++){const m=ts[i%ts.length];m.aggro=true;later(.12+i*.09,()=>{if(!m.dead)shoot(m,{skill:true,mult:skMult(),ang:-Math.PI/2+(i-1)*.8,v:300})})}
  if(!P.target)P.target={kind:'mon',m:ts[0]};msg(`🏹 Seeking Arrows ×${skMult()}! ${ts.length} target${ts.length>1?'s':''} locked.`,'#80e8ff');
  emit(P.px*TS+16,P.py*TS+12,14,{ring:40,g:-20,life:.6,c:['#80e8ff','#ffffff'],s:2})}
@@ -832,13 +835,13 @@ const WEIHEDUR=300,WEIHECD=360,weiheMult=()=>+(3+2*lvl('melee')/100).toFixed(2);
 const CRITX=2.5,critChance=(L=lvl('melee'))=>L<100?.1+.2*L/100:Math.min(.7,.3+.4*(L-100)/100);
 function castEagle(){if(P.buff>0){msg(`🦅 Eagle Eye active for another ${Math.ceil(P.buff)} s (${Math.round(critChance()*100)}% crit chance).`,'#ffe08a');return}
  if(P.cd3>0){msg(`🦅 Eagle Eye ready in ${Math.floor(P.cd3/60)}:${String(Math.floor(P.cd3%60)).padStart(2,'0')} min.`,'#ffe08a');return}
- P.buff=WEIHEDUR;P.cd3=WEIHECD;P.glow=2;P.act=.5;P.tool='bow';shake=Math.max(shake,3);hitStop=.08;
+ sfx('eagle');P.buff=WEIHEDUR;P.cd3=WEIHECD;P.glow=2;P.act=.5;P.tool='bow';shake=Math.max(shake,3);hitStop=.08;
  for(let i=0;i<4;i++)later(i*.18,()=>emit(P.px*TS+16,P.py*TS+16,34,{ring:50+i*28,g:-30,life:1.1,c:['#ffd54a','#fff4b0','#ffffff','#ffb020'],s:2.5}));
  floatT(P.px+.5,P.py-1.5,`🦅 EAGLE EYE ${Math.round(critChance()*100)}%`,'#ffd54a',true);msg(`🦅 Eagle Eye! For 5 minutes: ${Math.round(critChance()*100)}% chance of critical hits (×${CRITX}).`,'#ffe08a')}
 function castBuff(){if(GLAD()){castFrenzy();return}if(!dungeonOK())return;if(S.cls==='archer')castEagle();else castWeihe()}
 function castWeihe(){if(S.cls!=='mage'||!dungeonOK())return;if(P.buff>0){msg(`🔱 Mana Blessing active for another ${Math.ceil(P.buff)} s (×${weiheMult()} damage).`,'#80fff0');return}
  if(P.cd3>0){msg(`🔱 Mana Blessing ready in ${Math.floor(P.cd3/60)}:${String(Math.floor(P.cd3%60)).padStart(2,'0')} min.`,'#80fff0');return}
- P.buff=WEIHEDUR;P.cd3=WEIHECD;P.glow=2;P.act=.5;P.tool='staff';shake=Math.max(shake,3);hitStop=.08;
+ sfx('blessing');P.buff=WEIHEDUR;P.cd3=WEIHECD;P.glow=2;P.act=.5;P.tool='staff';shake=Math.max(shake,3);hitStop=.08;
  for(let i=0;i<4;i++)later(i*.18,()=>emit(P.px*TS+16,P.py*TS+16,34,{ring:50+i*28,g:-30,life:1.1,c:['#80fff0','#40c0ff','#ffffff','#a0e0ff'],s:2.5}));
  emit(P.px*TS+16,P.py*TS+28,50,{c:['#80fff0','#ffffff'],sp:40,up:240,g:-30,life:1.5,s:2});floatT(P.px+.5,P.py-1.5,`🔱 MANA BLESSING ×${weiheMult()}`,'#80fff0',true);
  msg(`🔱 Mana Blessing! For 5 minutes ×${weiheMult()} damage.`,'#80fff0')}
@@ -938,11 +941,11 @@ function drawPet(){const q=P.pet,p=S.pet&&PETI[S.pet];if(!q||!p)return;const X=q
  if(p.id==='phoenix'&&Math.random()<.3)emit(X,Y-6-h,1,{c:['#ff8a24','#ffd060'],g:-20,sp:10,up:10,life:.6,s:1.5})}
 function castPierce(){if(!pierceOK())return;if(P.charge){msg('🎯 The shot is already charging …','#ffd54a');return}if(P.cd4>0){msg(`🎯 Piercing Shot ready in ${P.cd4.toFixed(1)} s`,'#ffd54a');return}
  const m=nearestTarget(RANGE+3);if(!m){msg('🎯 No target in range.','#ffd54a');return}P.path=[];P.target={kind:'mon',m};m.aggro=true;P.face=m.x>=P.x?1:-1;
- P.charge={m,t:PIERCECAST};P.cd4=PIERCECD;setAct(`🎯 Charging Piercing Shot (×${pierceMult()}) …`);msg(`🎯 Piercing Shot charging … ×${pierceMult()} damage`,'#ffd54a')}
+ P.charge={m,t:PIERCECAST};P.cd4=PIERCECD;sfx('pierceCharge');setAct(`🎯 Charging Piercing Shot (×${pierceMult()}) …`);msg(`🎯 Piercing Shot charging … ×${pierceMult()} damage`,'#ffd54a')}
 function pierceUpdate(dt){P.cd4=Math.max(0,(P.cd4||0)-dt);const c=P.charge;if(!c)return;
  if(c.m.dead||P.path.length){P.charge=null;msg('🎯 Shot cancelled.');return}c.t-=dt;P.act=.4;P.tool='bow';P.face=c.m.x>=P.x?1:-1;
  const X=P.px*TS+16+P.face*10,Y=P.py*TS+12;if(Math.random()<.8){const a=Math.random()*6.28,r=26;parts.push({x:X+Math.cos(a)*r,y:Y+Math.sin(a)*r,vx:-Math.cos(a)*r*2.2,vy:-Math.sin(a)*r*2.2,g:0,life:0,max:.45,c:Math.random()<.5?'#ffd54a':'#ffffff',s:2})}
- if(c.t<=0){P.charge=null;shake=Math.max(shake,4);hitStop=.06;shoot(c.m,{pierce:true,mult:pierceMult(),v:700});emit(X,Y,20,{ring:36,g:0,life:.4,c:['#ffd54a','#ffffff'],s:2.5});setAct('')}}
+ if(c.t<=0){P.charge=null;sfx('pierce');shake=Math.max(shake,4);hitStop=.06;shoot(c.m,{pierce:true,mult:pierceMult(),v:700});emit(X,Y,20,{ring:36,g:0,life:.4,c:['#ffd54a','#ffffff'],s:2.5});setAct('')}}
 /* ---------- Gladiator: der Ritter steigt auf, sobald alle 9 Köpfe der Tiefsee-Bosse gesammelt sind ---------- */
 const GLAD=()=>S.cls==='knight'&&UG;
 const whirlMult=()=>+(.6+.6*lvl('melee')/100).toFixed(2),execMult=()=>+(5+3*lvl('melee')/100).toFixed(1),frenzyMult=()=>+(1.8+.6*lvl('melee')/100).toFixed(2);
@@ -955,17 +958,17 @@ function unlockGlad(){if(UG)return;UG=true;CLSN.knight='🏛️ Gladiator';apply
  later(6,()=>msg('⚔️ Gladiator skills: 🌀 Whirlwind (Q), ⚔️ Execute (E), 🔥 Arena Frenzy (R). He can also enter the Sea Gate, reach level 200 and 100 rebirths.','#ffd080'))}
 function castWhirl(){if(!GLAD())return;if(P.gcd1>0){msg(`🌀 Whirlwind ready in ${P.gcd1.toFixed(1)} s`,'#ffd080');return}
  const z=zoneOf(P.y),ts=mons.filter(m=>!m.dead&&zoneOf(m.y)===z&&Math.hypot(m.x-P.x,m.y-P.y)<=2.3);if(!ts.length){msg('🌀 No enemies close enough.','#ffd080');return}
- P.gcd1=WHIRLCD;P.spin=1;P.act=.4;P.tool='sword';shake=Math.max(shake,3);for(const m of ts)m.aggro=true;if(!P.target)P.target={kind:'mon',m:ts[0]};
+ P.gcd1=WHIRLCD;sfx('whirl');P.spin=1;P.act=.4;P.tool='sword';shake=Math.max(shake,3);for(const m of ts)m.aggro=true;if(!P.target)P.target={kind:'mon',m:ts[0]};
  for(let i=0;i<4;i++)later(.1+i*.22,()=>{for(const m of ts)if(!m.dead)strike(m,whirlMult(),true);emit(P.px*TS+16,P.py*TS+18,16,{ring:46,g:0,life:.35,c:['#ffffff','#ffd080','#ffb040'],s:2})});
  msg(`🌀 Whirlwind! ${ts.length} enemy${ts.length>1?'s':''} hit 4× (×${whirlMult()}).`,'#ffd080')}
 function castExec(){if(!GLAD())return;if(P.gcd2>0){msg(`⚔️ Execute ready in ${P.gcd2.toFixed(1)} s`,'#ffd080');return}
  const m=nearestTarget(1.5);if(!m){msg('⚔️ Stand next to an enemy to execute it.','#ffd080');return}
- P.gcd2=EXECCD;P.act=.4;P.tool='sword';P.face=m.x>=P.x?1:-1;m.aggro=true;P.target={kind:'mon',m};P.glow=.8;
+ P.gcd2=EXECCD;sfx('exec');P.act=.4;P.tool='sword';P.face=m.x>=P.x?1:-1;m.aggro=true;P.target={kind:'mon',m};P.glow=.8;
  later(.2,()=>{if(m.dead)return;const low=m.hp<MON[m.t].hp*.3,mult=execMult()*(low?2:1);strike(m,mult,true);shake=Math.max(shake,6);hitStop=.12;
   rings.push({x:m.px*TS+16,y:m.py*TS+16,t:0,c:'255,80,60',r:30});emit(m.px*TS+16,m.py*TS+14,30,{c:['#ff5030','#ffd080','#ffffff'],sp:220,up:140,s:3});floatT(m.px+.5,m.py-1,low?`EXECUTE ×${mult}!`:`×${mult}`,'#ff6040',low)})}
 function castFrenzy(){if(!GLAD())return;if(P.buff>0){msg(`🔥 Arena Frenzy active for another ${Math.ceil(P.buff)} s (×${frenzyMult()} damage).`,'#ffb040');return}
  if(P.cd3>0){msg(`🔥 Arena Frenzy ready in ${Math.floor(P.cd3/60)}:${String(Math.floor(P.cd3%60)).padStart(2,'0')} min.`,'#ffb040');return}
- P.buff=WEIHEDUR;P.cd3=WEIHECD;P.glow=2;P.act=.5;P.tool='sword';shake=Math.max(shake,4);hitStop=.08;
+ sfx('frenzy');P.buff=WEIHEDUR;P.cd3=WEIHECD;P.glow=2;P.act=.5;P.tool='sword';shake=Math.max(shake,4);hitStop=.08;
  for(let i=0;i<4;i++)later(i*.18,()=>emit(P.px*TS+16,P.py*TS+16,34,{ring:50+i*28,g:-30,life:1.1,c:['#ff5030','#ffb040','#ffe080','#ffffff'],s:2.5}));
  floatT(P.px+.5,P.py-1.5,`🔥 ARENA FRENZY ×${frenzyMult()}`,'#ffb040',true);msg(`🔥 Arena Frenzy! For 5 minutes: ×${frenzyMult()} damage, −25% damage taken, 3% life steal.`,'#ffb040')}
 function drawSpin(){if(!(P.spin>0))return;const X=P.px*TS+16,Y=P.py*TS+16,a=(1-P.spin)*Math.PI*8;ctx.save();ctx.translate(X,Y);ctx.scale(1,.55);
@@ -975,13 +978,13 @@ function nearestTarget(maxD){const t=P.target;if(t&&t.kind==='mon'&&!t.m.dead&&M
 const rainR=()=>1+4*Math.min(1,lvl('melee')/MAXL),rainMult=()=>.4+1.2*Math.min(1,lvl('melee')/MAXL),demonHp=()=>Math.round(60+lvl('melee')*16);
 function castRain(){if(S.cls!=='mage')return;if(P.cd1>0){msg(`Mana Rain ready in ${P.cd1.toFixed(1)} s`);return}const cost=maxMana()*.4;if(S.mana<cost){msg(`🔮 Mana Rain needs ${Math.ceil(cost)} mana.`,'#a8c8ff');return}
  const m=nearestTarget(9),cx=m?m.px*TS+16:P.px*TS+16+P.face*64,cy=m?m.py*TS+22:P.py*TS+22;
- S.mana-=cost;P.cd1=MAGECD;P.act=.4;P.tool='staff';P.glow=.5;if(m){P.face=m.x>=P.x?1:-1;if(!P.target)P.target={kind:'mon',m}}
+ S.mana-=cost;sfx('rain');P.cd1=MAGECD;P.act=.4;P.tool='staff';P.glow=.5;if(m){P.face=m.x>=P.x?1:-1;if(!P.target)P.target={kind:'mon',m}}
  rainFx.push({x:cx,y:cy,r:rainR()*TS,t:0,hits:0,mult:rainMult()});shake=Math.max(shake,1.2);msg(`🌧️ Mana Rain! Radius ${rainR().toFixed(1)} tiles`,'#a8c8ff')}
 function castDemon(){if(S.cls!=='mage')return;if(P.cd2>0){msg(`Mana Demon ready in ${Math.ceil(P.cd2)} s`);return}const cost=maxMana()*.1;if(S.mana<cost){msg(`🔮 Mana Demon needs ${Math.ceil(cost)} mana.`,'#a8c8ff');return}
  let spot=null;for(const[dx,dy]of[[P.face,0],[0,1],[0,-1],[-P.face,0],[P.face,1],[P.face,-1],[-P.face,1],[-P.face,-1]]){const x=P.x+dx,y=P.y+dy;if(walkable(x,y)&&!mons.some(m=>!m.dead&&m.x===x&&m.y===y)){spot=[x,y];break}}
  if(!spot){msg('There is no room for the Mana Demon here.');return}
  if(totem&&totem.alive)endTotem(false,true);
- S.mana-=cost;P.cd2=DEMONCD;P.act=.4;P.tool='staff';const hp=demonHp();
+ S.mana-=cost;sfx('demon');P.cd2=DEMONCD;P.act=.4;P.tool='staff';const hp=demonHp();
  totem={x:spot[0],y:spot[1],hp,max:hp,t:20,alive:true,hit:0};let n=0;
  for(const m of mons){if(m.dead||zoneOf(m.y)!==zoneOf(totem.y))continue;if(Math.hypot(m.x-totem.x,m.y-totem.y)<=10){m.lure=totem;m.aggro=true;n++}}
  emit(spot[0]*TS+16,spot[1]*TS+12,30,{ring:60,g:-30,life:1,c:['#c8a0ff','#6a3ac8','#ffffff'],s:3});shake=Math.max(shake,2);
@@ -1088,9 +1091,9 @@ function monAct(){for(const m of mons){if(m.dead)continue;const d=MON[m.t];
   if(dist>12||home>(d.boss?8:14)){m.aggro=false;continue}
   if(dist===1){if(m.cd>0){m.cd--;continue}m.cd=4;m.face=P.x>m.x?1:P.x<m.x?-1:m.face;m.act=.4;
    later(.17,()=>{if(m.dead)return;if(d.kind==='drake')breath(m,d);if(d.kind==='unicorn')emit(P.px*TS+16,P.py*TS+14,10,{c:RBW,sp:90,up:70,s:2});
-    if(Math.random()<clamp(d.acc-(lvl('melee')-d.lvl)*.01-gearDef(),.06,.9)){const dmg=Math.max(1,Math.round((1+Math.floor(Math.random()*d.max))*(1-petB('def'))*(GLAD()&&P.buff>0?.75:1)));S.hp-=dmg;P.flash=.15;P.hurt=.2;shake=Math.max(shake,3+Math.min(4,dmg/4));
+    if(Math.random()<clamp(d.acc-(lvl('melee')-d.lvl)*.01-gearDef(),.06,.9)){const dmg=Math.max(1,Math.round((1+Math.floor(Math.random()*d.max))*(1-petB('def'))*(GLAD()&&P.buff>0?.75:1)));S.hp-=dmg;sfx('hurt');P.flash=.15;P.hurt=.2;shake=Math.max(shake,3+Math.min(4,dmg/4));
      splats.push({x:P.px+.5,y:P.py+.3,v:dmg,c:'#c62828',t:0});emit(P.px*TS+16,P.py*TS+16,6,{c:['#ff6060','#fff'],sp:90,s:2});if(S.hp<=0)die();hud()}
-    else{splats.push({x:P.px+.5,y:P.py+.3,v:0,c:'#1e5bb8',t:0});if(gearDef()>0)emit(P.px*TS+16,P.py*TS+14,4,{c:['#fff','#cfd6de'],sp:80,life:.3,s:1.5})}});
+    else{splats.push({x:P.px+.5,y:P.py+.3,v:0,c:'#1e5bb8',t:0});sfx('block');if(gearDef()>0)emit(P.px*TS+16,P.py*TS+14,4,{c:['#fff','#cfd6de'],sp:80,life:.3,s:1.5})}});
    if(!P.target&&!P.path.length)P.target={kind:'mon',m}}
   else{m.cd=Math.max(m.cd,1);let best=null,bd=dist;
    for(const[dx,dy]of DIRS){const nx=m.x+dx,ny=m.y+dy;if(!walkable(nx,ny)||occupied(nx,ny,m))continue;const nd=Math.abs(nx-P.x)+Math.abs(ny-P.y);if(nd<bd){bd=nd;best=[nx,ny]}}
@@ -2760,7 +2763,7 @@ function renderPanel(){const b=$('pbody'),T=$('ptitle');
   <p>This resets <b>all skills to level 1</b>. You keep your coins, gear and bag.</p>
   <p><button class="btn big" data-rb ${ok?'':'disabled'}>${ok?'🌟 Be reborn':`${RQ-L} more ${SK.melee.n} levels needed`}</button></p>`}`;b.innerHTML+=charHTML()}
  else if(panel==='help'){T.textContent='Welcome to Emberfall';
-  b.innerHTML=`<p>🎵 <b>Music</b>: <button class="btn" data-mus>${MUS.on?'On':'Off'}</button> Volume <input type="range" id="musvol" min="0" max="100" value="${Math.round(MUS.vol*100)}" style="vertical-align:middle;width:140px"> <span id="musvl">${Math.round(MUS.vol*100)}%</span><br><small>The music changes with the area, and bosses have their own battle theme. Tap 🎵 at the top (or press M) to switch it on or off.</small></p><p>🕹️ <b>Move</b> with the analog stick bottom-left (or WASD / arrow keys). Press the big <b>Attack</b> button bottom-right to fight the nearest enemy (or Enter) – your skills sit around it. <b>Tap</b> monsters, trees, rocks, fishing spots or people to fight, work or talk. Your hero walks there by himself and keeps going automatically.</p>
+  b.innerHTML=`<p>🎵 <b>Music</b>: <button class="btn" data-mus>${MUS.on?'On':'Off'}</button> Volume <input type="range" id="musvol" min="0" max="100" value="${Math.round(MUS.vol*100)}" style="vertical-align:middle;width:140px"> <span id="musvl">${Math.round(MUS.vol*100)}%</span><br>🔊 <b>Sounds</b>: <button class="btn" data-sfx>${SFX.on?'On':'Off'}</button> Volume <input type="range" id="sfxvol" min="0" max="100" value="${Math.round(SFX.vol*100)}" style="vertical-align:middle;width:140px"> <span id="sfxvl">${Math.round(SFX.vol*100)}%</span><br><small>The music changes with the area, and bosses have their own battle theme. Tap 🎵 at the top (or press M) to switch it on or off.</small></p><p>🕹️ <b>Move</b> with the analog stick bottom-left (or WASD / arrow keys). Press the big <b>Attack</b> button bottom-right to fight the nearest enemy (or Enter) – your skills sit around it. <b>Tap</b> monsters, trees, rocks, fishing spots or people to fight, work or talk. Your hero walks there by himself and keeps going automatically.</p>
   <p>The overworld has <b>9 biomes</b>. The farther from the village, the stronger the monsters and the more valuable the resources. Open 🗺️ <b>Map</b> for an overview.</p>
   <p>🪓 Trees → Oak (15) → Willow in the swamp (30) → Frost pine (45) → Ember tree in the volcano (60)</p>
   <p>⛏️ Copper → Iron (15) → Gold in the desert (30) → Mithril in the snow (45) → Obsidian (60)</p>
@@ -2828,6 +2831,48 @@ $('musbtn').onclick=e=>{e.stopPropagation();MUS.started=true;musToggle()};
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='musvol'){MUS.vol=clamp(+e.target.value/100,0,1);MUS.on=MUS.vol>0;musSave();musIcon();const l=$('musvl');if(l)l.textContent=Math.round(MUS.vol*100)+'%'}});
 document.addEventListener('click',e=>{if(e.target&&e.target.dataset&&e.target.dataset.mus!==undefined){e.stopPropagation();musToggle()}});
 musIcon();
+/* ---------- Soundeffekte: per Web Audio erzeugt (keine Dateien nötig) ---------- */
+const SFX={on:true,vol:.7,c:null,out:null,nb:null,last:{}};
+try{const m=JSON.parse(localStorage.getItem('emberfall-sfx')||'null');if(m){SFX.on=m.on!==false;SFX.vol=clamp(m.vol===undefined?.7:+m.vol,0,1)}}catch(e){}
+function sfxSave(){try{localStorage.setItem('emberfall-sfx',JSON.stringify({on:SFX.on,vol:SFX.vol}))}catch(e){}}
+function sfxAC(){if(!SFX.c){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;SFX.c=new A();SFX.out=SFX.c.createGain();const comp=SFX.c.createDynamicsCompressor();SFX.out.connect(comp);comp.connect(SFX.c.destination);
+  const n=SFX.c.sampleRate,b=SFX.c.createBuffer(1,n,n),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;SFX.nb=b}catch(e){return null}}
+ if(SFX.c.state==='suspended')SFX.c.resume().catch(()=>{});return SFX.c}
+function sTone(type,f0,f1,dur,vol,dl=0,o={}){const c=SFX.c,t=c.currentTime+dl,os=c.createOscillator(),g=c.createGain();os.type=type;os.frequency.setValueAtTime(f0,t);if(f1!==f0)os.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
+ if(o.vib){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=o.vib;lg.gain.value=o.vd||f0*.03;l.connect(lg);lg.connect(os.frequency);l.start(t);l.stop(t+dur+.05)}
+ const at=o.at||.005;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+at);g.gain.exponentialRampToValueAtTime(.0005,t+dur);
+ let node=os;if(o.lp||o.bp){const f=c.createBiquadFilter();f.type=o.lp?'lowpass':'bandpass';f.frequency.value=o.lp||o.bp;f.Q.value=o.q||1;os.connect(f);node=f}
+ node.connect(g);g.connect(SFX.out);os.start(t);os.stop(t+dur+.05)}
+function sNoise(dur,vol,ft,f0,f1,dl=0,o={}){const c=SFX.c,t=c.currentTime+dl,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=SFX.nb;s.loop=true;f.type=ft;f.Q.value=o.q||1;f.frequency.setValueAtTime(f0,t);if(f1!==f0)f.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);
+ const at=o.at||.004;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+at);g.gain.exponentialRampToValueAtTime(.0005,t+dur);
+ s.connect(f);f.connect(g);g.connect(SFX.out);s.start(t,Math.random()*.5);s.stop(t+dur+.05)}
+const SFXDEF={
+ swordHit:()=>{sNoise(.13,.55,'bandpass',3200,700,0,{q:1.4});sTone('sine',160,55,.16,.6);sTone('triangle',1500,1300,.09,.08,.005)},
+ swordMiss:()=>{sNoise(.24,1.3,'bandpass',500,2400,0,{q:1.6,at:.06});sNoise(.12,.5,'bandpass',2400,700,.14,{q:1.6})},
+ bowShot:()=>{sTone('triangle',260,170,.16,.35);sNoise(.03,.3,'highpass',3000,3000)},
+ arrowHit:()=>{sTone('sine',320,90,.11,.55);sNoise(.06,.4,'lowpass',2200,600)},
+ arrowMiss:()=>{sNoise(.2,.18,'highpass',2500,7000,0,{at:.03});sTone('sine',2400,1900,.15,.03)},
+ boltCast:()=>{sTone('sine',500,1100,.12,.3);sTone('triangle',1500,2300,.1,.06,.02)},
+ boltHit:()=>{sTone('square',950,180,.14,.22,0,{lp:2600});sTone('sine',1900,2600,.12,.1,.02);sNoise(.08,.25,'bandpass',4000,2000)},
+ boltMiss:()=>{sNoise(.3,.16,'highpass',3500,1500,0,{at:.02});sTone('sine',620,260,.22,.08)},
+ skillHit:()=>{sTone('sine',220,80,.1,.35);sNoise(.06,.25,'bandpass',2500,900)},
+ hurt:()=>{sTone('sine',130,45,.2,.7);sNoise(.1,.35,'lowpass',900,200);sTone('sawtooth',230,140,.16,.16,.01,{bp:750,q:3})},
+ block:()=>{sTone('triangle',1250,1180,.22,.22);sTone('triangle',1720,1650,.16,.12,.004);sNoise(.03,.3,'highpass',4000,4000)},
+ rain:()=>{[660,880,1100,1320,1760].forEach((f,i)=>sTone('sine',f,f,.5,.12,i*.06,{at:.02}));sNoise(1.5,.12,'lowpass',3000,1200,.3,{at:.25})},
+ demon:()=>{sTone('sawtooth',75,42,1.1,.32,0,{lp:500,at:.12});sTone('sawtooth',113,63,1.1,.18,.05,{lp:700,at:.15});sNoise(.9,.18,'lowpass',400,120,0,{at:.1});[311,370,466].forEach((f,i)=>sTone('sine',f,f*.98,.9,.06,.25+i*.05,{at:.2}))},
+ blessing:()=>{[523,659,784,1046,1318].forEach((f,i)=>sTone('sine',f,f,1.6,.1,i*.04,{at:.35,vib:5,vd:3}));[2093,2637,3136].forEach((f,i)=>sTone('sine',f,f,.3,.05,.5+i*.12))},
+ seek:()=>{for(let i=0;i<3;i++){sTone('triangle',290-i*20,190,.14,.3,i*.08);sNoise(.18,.12,'bandpass',900+i*400,3500,i*.08+.02,{q:2})}},
+ eagle:()=>{sTone('sawtooth',1700,2700,.25,.6,0,{bp:2300,q:3,vib:28,vd:120});sTone('sawtooth',2600,1300,.35,.5,.24,{bp:2000,q:3,vib:24,vd:100});sNoise(1,.25,'bandpass',800,1600,0,{at:.3,q:.8})},
+ pierceCharge:()=>{sTone('sine',260,1300,1.1,.16,0,{at:.6,vib:9,vd:20});sTone('triangle',520,2600,1.1,.05,0,{at:.6})},
+ pierce:()=>{sNoise(.18,.6,'bandpass',5000,900,0,{q:1.2});sTone('square',1600,110,.3,.2,0,{lp:3000});sTone('sine',90,40,.35,.5)},
+ whirl:()=>{for(let i=0;i<4;i++){sNoise(.2,1,'bandpass',500,2600,.1+i*.22,{q:2.4,at:.07});sTone('sine',180,100,.12,.12,.2+i*.22)}},
+ exec:()=>{sNoise(.22,.18,'bandpass',600,2600,0,{q:2,at:.15});sTone('sine',95,32,.6,.65,.2);sNoise(.45,.5,'lowpass',2600,300,.2);sTone('triangle',880,860,.7,.1,.21);sTone('triangle',1320,1300,.5,.06,.21)},
+ frenzy:()=>{sTone('sawtooth',147,147,1.2,.22,0,{lp:900,at:.15,vib:5,vd:2});sTone('sawtooth',220,220,1.2,.16,0,{lp:1100,at:.15,vib:5,vd:2});sNoise(1.4,.2,'bandpass',700,1500,.2,{at:.6,q:.7});sTone('sine',70,55,.8,.4,.1)}};
+const SFXTHR={skillHit:.07,swordHit:.03,arrowHit:.03,boltHit:.03,hurt:.08,block:.08};
+function sfx(n){if(!SFX.on||SFX.vol<=0||document.hidden||!SFXDEF[n])return;const c=sfxAC();if(!c||c.state!=='running')return;const now=performance.now()/1000;if(now-(SFX.last[n]||-9)<(SFXTHR[n]||.02))return;SFX.last[n]=now;SFX.out.gain.value=SFX.vol;try{SFXDEF[n]()}catch(e){}}
+addEventListener('pointerdown',()=>sfxAC(),true);addEventListener('keydown',()=>sfxAC(),true);
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='sfxvol'){SFX.vol=clamp(+e.target.value/100,0,1);SFX.on=SFX.vol>0;sfxSave();const l=$('sfxvl');if(l)l.textContent=Math.round(SFX.vol*100)+'%'}});
+document.addEventListener('click',e=>{if(e.target&&e.target.dataset&&e.target.dataset.sfx!==undefined){e.stopPropagation();SFX.on=!SFX.on;if(SFX.on&&SFX.vol<=0)SFX.vol=.7;sfxSave();if(SFX.on){sfxAC();setTimeout(()=>sfx('swordHit'),50)}if(panel==='help')renderPanel()}});
 load();applyCls();hud();drawMini();curBio=bio[P.y*MW+P.x];
 if(fresh){openPanel('help');msg('Welcome! Walk with the stick bottom-left, fight with the Attack button bottom-right – tap things to interact.')}else msg('Welcome back to Emberfall!');
 setTimeout(()=>banner(BIO[curBio]),400);
