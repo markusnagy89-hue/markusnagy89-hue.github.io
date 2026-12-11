@@ -20,6 +20,10 @@
 <meta name="claude:search" content="A pixel RPG in the style of a mobile MMORPG with a large open world: village, forest, mountains, lake, swamp, desert, snow, volcano, a rainbow realm, the moon and an underwater dungeon. Tap to walk, chop wood, mine ore, fish, cook and fight monsters. Visible weapons and armor, crafting, bosses, pets, three characters and a rebirth system.">
 
 <meta name="claude:search" content="A pixel RPG in the style of a mobile MMORPG with a large open world: village, forest, mountains, lake, swamp, desert, snow, volcano, a rainbow realm, the moon and an underwater dungeon. Tap to walk, chop wood, mine ore, fish, cook and fight monsters. Visible weapons and armor, crafting, bosses, pets, three characters and a rebirth system.">
+
+<meta name="claude:search" content="A pixel RPG in the style of a mobile MMORPG with a large open world: village, forest, mountains, lake, swamp, desert, snow, volcano, a rainbow realm, the moon and an underwater dungeon. Tap to walk, chop wood, mine ore, fish, cook and fight monsters. Visible weapons and armor, crafting, bosses, pets, three characters and a rebirth system.">
+
+<meta name="claude:search" content="A pixel RPG in the style of a mobile MMORPG with a large open world: village, forest, mountains, lake, swamp, desert, snow, volcano, a rainbow realm, the moon and an underwater dungeon. Tap to walk, chop wood, mine ore, fish, cook and fight monsters. Visible weapons and armor, crafting, bosses, pets, three characters and a rebirth system.">
 <style>
 /* VOICE: verspielt, gemütlich, Pixel-Abenteuer
    IDEA: ein Handheld-RPG-Bildschirm mit Holz-und-Stein-Rahmen
@@ -39,6 +43,7 @@ canvas#c{position:fixed;inset:0;display:block}
 #hptext{position:relative;display:block;text-align:center;line-height:22px;font-weight:700;text-shadow:1px 1px 0 #000}
 #coins,#rb{font-weight:700;color:var(--gold);height:26px;line-height:14px;white-space:nowrap}
 #rb{color:#e0b0ff;display:none}
+#musbtn{pointer-events:auto;font:inherit;font-size:16px;height:26px;line-height:14px;padding:4px 8px;cursor:pointer;color:#fff}
 #clock{font-weight:700;height:26px;line-height:14px;white-space:nowrap;color:#cfe6ff}
 #mini{margin-left:auto;width:112px;height:84px;padding:0;image-rendering:pixelated}
 #bossbar{position:fixed;left:8px;width:calc(100% - 136px);max-width:420px;top:calc(max(8px,env(safe-area-inset-top)) + 40px);display:none;pointer-events:none;padding:5px 8px}
@@ -115,6 +120,7 @@ p{margin:6px 0;max-width:62ch;font-family:system-ui,sans-serif;font-size:15px}
   <div class="box" id="coins">🪙 0</div>
   <div class="box" id="clock">☀️ 08:00</div>
   <div class="box" id="rb">⭐ 0</div>
+  <button class="box" id="musbtn" aria-label="Music on/off">🎵</button>
   <canvas class="box" id="mini" width="112" height="84"></canvas>
 </div>
 <div class="box" id="act"></div>
@@ -1168,7 +1174,7 @@ function update(dt){stickStep();
   if(f.t>1.7)rainFx.splice(i,1)}
  if(totem&&totem.alive){totem.t-=dt;totem.hit=Math.max(0,totem.hit-dt);if(totem.t<=0)endTotem(false)}
  {const t=P.target;let bm=t&&t.kind==='mon'&&!t.m.dead&&MON[t.m.t].boss?t.m:null;if(!bm)bm=mons.find(m=>!m.dead&&MON[m.t].boss&&m.aggro&&Math.abs(m.x-P.x)+Math.abs(m.y-P.y)<15);
-  const el=$('bossbar');if(bm){const d=MON[bm.t],dps=myDps();el.style.display='block';el.querySelector('.bn').textContent=`👑 ${d.n} · Lv ${d.lvl}`;el.querySelector('.bb i').style.width=(Math.max(0,bm.hp)/d.hp*100)+'%';
+  const el=$('bossbar');MUS.boss=!!bm;if(bm){const d=MON[bm.t],dps=myDps();el.style.display='block';el.querySelector('.bn').textContent=`👑 ${d.n} · Lv ${d.lvl}`;el.querySelector('.bb i').style.width=(Math.max(0,bm.hp)/d.hp*100)+'%';
    el.querySelector('.bt').textContent=`${Math.ceil(Math.max(0,bm.hp))}/${d.hp} HP · ♻️ +${d.regen}/s · Your damage: ${dps.toFixed(1)}/s ${dps>d.regen?'✅':'❌ too low'}`}else el.style.display='none'}
  for(let i=arrows.length-1;i>=0;i--){const a=arrows[i],m=a.m;a.t+=dt;if(m.dead||a.t>2.5){arrows.splice(i,1);continue}
   const dx=m.px*TS+16-a.x,dy=m.py*TS+14-a.y,d=Math.hypot(dx,dy);if(d<10){arrows.splice(i,1);strike(m,a.mult,a.skill||a.pierce);if(a.pierce){shake=Math.max(shake,5);hitStop=.1;rings.push({x:m.px*TS+16,y:m.py*TS+16,t:0,c:'255,214,90',r:26});emit(m.px*TS+16,m.py*TS+14,26,{c:['#ffd54a','#ffffff','#ffb020'],sp:200,up:120,s:3})}continue}
@@ -1994,6 +2000,49 @@ function drawDino(X,Y,m,mv,d){const p=d.pal,sz=d.sz||1,fl=m.flash>0||m.corpse,kb
   ctx.save();ctx.translate(4,-14);ctx.rotate(-at*.35);B(c,0,-3,5,4);poly(fl?'#fff':p.h,[4,-2,15,0,4,1]);poly(fl?'#fff':p.cr,[0,-3,-8,-8,1,-1]);R(e,2,-2,1.5,1.5);ctx.restore();
   poly(c,[1,-14,-2,-14-17*k,-11,-13-6*k,-5,-12]);ctx.strokeStyle=dk;ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(0,-14);ctx.lineTo(-2,-14-15*k);ctx.stroke();break}}
  ctx.restore()}
+/* ---------- Mondportal im Dorf: zeigt die gesammelten Boss-Köpfe ---------- */
+const PCX=16,PCY=-20,PRO=21,PRI=13;
+function portalSpr(){return spr('moonportal3',(g,R)=>{
+ const stone=(x,y,w,h,base)=>{const gr=g.createLinearGradient(x,y,x+w,y+h);gr.addColorStop(0,shx(base,.22));gr.addColorStop(1,shx(base,-.28));g.fillStyle=gr;g.fillRect(x,y,w,h);g.fillStyle='rgba(255,255,255,.22)';g.fillRect(x,y,w,.7);g.fillRect(x,y,.6,h);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x,y+h-.7,w,.7);g.fillRect(x+w-.6,y,.6,h);
+  for(let i=0;i<w*h/5;i++){g.fillStyle=R()<.5?'rgba(255,255,255,.09)':'rgba(0,0,0,.12)';g.fillRect(x+R()*w,y+R()*h,.7,.7)}};
+ const ell=(cx,cy,rx,ry,c1,c2)=>{const gr=g.createLinearGradient(0,cy-ry,0,cy+ry);gr.addColorStop(0,c1);gr.addColorStop(1,c2);g.fillStyle=gr;g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,7);g.fill()};
+ ell(16,26,25,7.5,'#6e6e80','#3e3e4c');g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=.6;for(let i=0;i<14;i++){const a=i/14*Math.PI*2;g.beginPath();g.moveTo(16+Math.cos(a)*19,26+Math.sin(a)*5.6);g.lineTo(16+Math.cos(a)*25,26+Math.sin(a)*7.5);g.stroke()}
+ ell(16,23.5,20,5.8,'#828296','#4e4e5e');g.strokeStyle='rgba(0,0,0,.3)';for(let i=0;i<12;i++){const a=i/12*Math.PI*2+.2;g.beginPath();g.moveTo(16+Math.cos(a)*14,23.5+Math.sin(a)*4);g.lineTo(16+Math.cos(a)*20,23.5+Math.sin(a)*5.8);g.stroke()}
+ ell(16,21.5,15,4.2,'#9a9ab0','#62627a');g.strokeStyle='#8fa6d8';g.lineWidth=.7;g.beginPath();g.ellipse(16,21.5,11,3,0,0,7);g.stroke();for(let i=0;i<9;i++){const a=i/9*Math.PI*2;g.fillStyle='#a8c0f0';g.fillRect(16+Math.cos(a)*11-.6,21.5+Math.sin(a)*3-.6,1.2,1.2)}
+ for(const[x,y,r]of[[-5,26,2],[33,27,2.4],[6,29,1.6],[26,29.5,1.4],[2,22,1.2]]){g.fillStyle='#4e7a34';g.beginPath();g.ellipse(x,y,r*1.4,r*.6,0,0,7);g.fill();g.fillStyle='#6a9a44';g.fillRect(x-r*.5,y-r*.4,r*.6,.8)}
+ for(const px of[-3,26]){stone(px-1,14,10,5,'#7a7a8e');for(let k=0;k<6;k++){const w=8-(k%2)*.6;stone(px+(8-w)/2,8-k*5.4,w,5.4,k%2?'#86869a':'#7c7c90')}stone(px-1.5,-25,11,3.4,'#8e8ea4');R('rgba(0,0,0,0)',0,0,0,0)}
+ for(const[px,s]of[[-3,1],[26,-1]]){g.strokeStyle='#5a7a9a';g.lineWidth=.6;g.beginPath();g.moveTo(px+4,-18);g.lineTo(px+4,10);g.stroke();for(let k=0;k<4;k++){g.strokeStyle='#9ab4e0';g.beginPath();g.arc(px+4,-14+k*7,1.3,0,7);g.stroke()}}
+ const N=9;for(let i=0;i<N;i++){const a0=Math.PI+i/N*Math.PI,a1=Math.PI+(i+1)/N*Math.PI,key=i===4,ro=PRO+(key?3:0);
+  g.beginPath();g.arc(PCX,PCY,ro,a0+.012,a1-.012);g.arc(PCX,PCY,PRI,a1-.012,a0+.012,true);g.closePath();
+  const am=(a0+a1)/2,gr=g.createLinearGradient(PCX+Math.cos(am)*PRI,PCY+Math.sin(am)*PRI,PCX+Math.cos(am)*ro,PCY+Math.sin(am)*ro);gr.addColorStop(0,key?'#a8a0c8':'#7e7e94');gr.addColorStop(1,key?'#d8d0f0':'#a6a6bc');g.fillStyle=gr;g.fill();g.lineWidth=.8;g.strokeStyle='#3a3a4c';g.stroke();
+  for(let k=0;k<8;k++){const rr=PRI+R()*(ro-PRI),aa=a0+R()*(a1-a0);g.fillStyle=R()<.5?'rgba(255,255,255,.14)':'rgba(0,0,0,.15)';g.fillRect(PCX+Math.cos(aa)*rr,PCY+Math.sin(aa)*rr,.8,.8)}
+  const sx=PCX+Math.cos(am)*17,sy=PCY+Math.sin(am)*17;g.fillStyle='#2a2a3a';g.beginPath();g.arc(sx,sy,3.3,0,7);g.fill();g.strokeStyle='#c8b070';g.lineWidth=.9;g.beginPath();g.arc(sx,sy,3.6,0,7);g.stroke()}
+ g.fillStyle='#f4ecc8';g.beginPath();g.arc(PCX,PCY-PRO-1.5,3.2,0,7);g.fill();g.fillStyle='#b8b0d8';g.beginPath();g.arc(PCX+1.6,PCY-PRO-2.2,2.8,0,7);g.fill();
+ g.strokeStyle='#3e6a2a';g.lineWidth=.9;g.beginPath();g.moveTo(PCX-PRO+2,PCY-6);g.quadraticCurveTo(PCX-PRO-1,PCY+6,PCX-PRO+1,PCY+16);g.moveTo(PCX-PRO+6,PCY-14);g.quadraticCurveTo(PCX-PRO+1,PCY-4,PCX-PRO+3,PCY+4);g.stroke();
+ for(let k=0;k<14;k++){const t=k/14,y=PCY-12+t*28,x=PCX-PRO+1+Math.sin(t*9)*1.6;g.fillStyle=k%2?'#4e8a34':'#6aa844';g.beginPath();g.ellipse(x+(k%2?1.2:-1.2),y,1.5,1,k%2?.6:-.6,0,7);g.fill()}
+ for(const bx of[-9,41]){B2(g,'#3a3a46',bx-1,23,2,5);g.fillStyle='#5a5a6c';g.beginPath();g.moveTo(bx-4,18);g.lineTo(bx+4,18);g.lineTo(bx+2.5,23);g.lineTo(bx-2.5,23);g.closePath();g.fill();g.fillStyle='#8a8aa0';g.fillRect(bx-4,18,8,1);g.fillStyle='#1a1a24';g.fillRect(bx-3,18.6,6,.9)}
+ addOutline(g.canvas,OL,.8,.55)})}
+function B2(g,c,x,y,w,h){g.fillStyle=c;g.fillRect(x,y,w,h)}
+function drawMoonPortal(X,Y){const n=HEADS.filter(h=>S.heads.includes(h.b)).length,full=moonOK(),t=time,cx=X+PCX,cy=Y+PCY;
+ softShadow(X,Y,24,8);shadow(X+16,Y+29,22);
+ ctx.save();ctx.beginPath();ctx.moveTo(X+5,Y+21);ctx.lineTo(X+5,cy);ctx.arc(cx,cy,PRI+.5,Math.PI,0);ctx.lineTo(X+27,Y+21);ctx.closePath();ctx.clip();
+ if(full){const g=ctx.createRadialGradient(cx,Y+2,1,cx,Y+2,30);g.addColorStop(0,'#ffffff');g.addColorStop(.25,'#b8e0ff');g.addColorStop(.6,'#4060c8');g.addColorStop(1,'#140c3a');ctx.fillStyle=g;ctx.fillRect(X,Y-36,32,60);
+  ctx.lineWidth=1.6;for(let i=0;i<6;i++){ctx.strokeStyle=`rgba(230,245,255,${.85-i*.12})`;ctx.beginPath();ctx.arc(cx,Y+2,2+i*3.2,t*2.4+i*.8,t*2.4+i*.8+3.8);ctx.stroke()}}
+ else{const g=ctx.createLinearGradient(0,Y-34,0,Y+22);g.addColorStop(0,'#1a1834');g.addColorStop(1,'#0c0c18');ctx.fillStyle=g;ctx.fillRect(X,Y-36,32,60);
+  const k=n/HEADS.length;if(k>0){glow(cx,Y+2,8+k*16,`rgba(120,170,255,${.15+k*.35})`)}
+  ctx.globalAlpha=.35+k*.3;ctx.strokeStyle='#6a8ad8';ctx.lineWidth=.8;for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(cx,Y+2,4+i*4,t*.6+i,t*.6+i+2.2*k+.3);ctx.stroke()}ctx.globalAlpha=1}
+ for(let i=0;i<14;i++){const sx=X+6+((i*37.7+t*(full?14:3)*(i%3+1))%21),sy=Y-30+((i*53.3)%48)+(full?Math.sin(t*3+i)*2:0),tw=.4+Math.sin(t*3+i*2.1)*.4;ctx.fillStyle=`rgba(230,240,255,${tw})`;ctx.fillRect(sx,sy,i%4?1:1.6,i%4?1:1.6)}
+ ctx.fillStyle='rgba(180,200,255,.12)';for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(cx+Math.sin(t*.5+i*2)*5,Y+16-i*3,10,2.4,0,0,7);ctx.fill()}
+ ctx.restore();
+ dspr(portalSpr(),X,Y);
+ HEADS.forEach((h,i)=>{const am=Math.PI+(i+.5)/HEADS.length*Math.PI,sx=cx+Math.cos(am)*17,sy=cy+Math.sin(am)*17,on=S.heads.includes(h.b);
+  if(on){const pu=.7+Math.sin(t*3+i)*.3;glow(sx,sy,8*pu,full?'rgba(255,230,150,.85)':'rgba(130,200,255,.85)');ctx.fillStyle=full?'#fff0b0':'#c8ecff';ctx.beginPath();ctx.arc(sx,sy,3,0,7);ctx.fill();ctx.imageSmoothingEnabled=true;ctx.drawImage(petImg(h.e),sx-3.6,sy-3.8,7.2,7.2);ctx.imageSmoothingEnabled=false}
+  else{ctx.strokeStyle='rgba(0,0,0,.5)';ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(sx-1.5,sy-1);ctx.lineTo(sx+.3,sy+.4);ctx.lineTo(sx+1.4,sy+1.6);ctx.stroke()}});
+ {const mx=cx,my=cy-PRO-2;glow(mx,my,full?12:5+n*.6,full?'rgba(255,240,180,.9)':'rgba(200,210,255,.35)')}
+ for(const bx of[X-9,X+41]){const fl=Math.sin(t*9+bx)*.8,fh=5+Math.abs(Math.sin(t*7+bx))*2.5;glow(bx,Y+15,10,full?'rgba(170,210,255,.75)':'rgba(120,160,255,.5)');
+  poly('#6aa0ff',[bx-3,Y+18.5,bx+fl,Y+18.5-fh-1,bx+3,Y+18.5]);poly('#d8ecff',[bx-1.6,Y+18.5,bx+fl*.6,Y+18.5-fh*.6,bx+1.6,Y+18.5]);if(Math.random()<.04)emit(bx,Y+12,1,{c:['#a8d0ff','#ffffff'],g:-25,sp:6,up:14,life:.8,s:1})}
+ if(full&&Math.random()<.2)emit(cx,Y+4,1,{c:['#c8e8ff','#ffffff','#fff0b0'],g:-25,sp:30,up:20,life:1,s:2});
+ {const s=`🌙 Moon Portal ${n}/${HEADS.length}${S.rb<MOONRB?` · ⭐${MOONRB}`:''}`;ctx.font="bold 9px 'Pixelify Sans',sans-serif";ctx.textAlign='center';ctx.fillStyle='#000';ctx.fillText(s,X+17,Y-49);ctx.fillStyle=full?'#d8f0ff':'#a8b8d8';ctx.fillText(s,X+16,Y-50)}}
 function drawObj(o,x,y){const X=x*TS,Y=y*TS,sw=Math.sin(time*1.4+x*.9)*1.2;
  switch(o.t){
  case'cycad':{softShadow(X,Y,15,6);shadow(X+16,Y+29,9);if(behind(x,y))ctx.globalAlpha=.45;ctx.save();ctx.translate(X+16,Y+29);ctx.transform(1,0,-sw*.015,1,0,0);ctx.translate(-X-16,-Y-29);dspr(cycadSpr(vOf(x,y)),X,Y);ctx.restore();ctx.globalAlpha=1;return}
@@ -2066,13 +2115,7 @@ function drawObj(o,x,y){const X=x*TS,Y=y*TS,sw=Math.sin(time*1.4+x*.9)*1.2;
   B('#4a4f58',X+11,Y+14,10,5);B('#4a4f58',X+5,Y+9,22,5);poly('#4a4f58',[X+5,Y+9,X-1,Y+11,X+5,Y+13]);R('#9aa0aa',X+5,Y+9,22,1);R('#2e3238',X+5,Y+13,22,1);
   R('#7a5230',X+12,Y+5,11,2);B('#5a5f68',X+21,Y+3,4,6);R('#9aa0aa',X+21,Y+3,4,1);if(((time+x*.2)%3)<.12)emit(X+14,Y+9,2,{c:['#fff3a0','#ffd54a'],sp:60,up:40,life:.3,s:1.5});
   ctx.font="bold 9px 'Pixelify Sans',sans-serif";ctx.textAlign='center';ctx.fillStyle='#000';ctx.fillText('⚒️ Anvil',X+17,Y-1);ctx.fillStyle='#ffe66b';ctx.fillText('⚒️ Anvil',X+16,Y-2);return}
- case'moonportal':{const n=HEADS.filter(h=>S.heads.includes(h.b)).length,full=moonOK();shadow(X+16,Y+29,20);
-  ctx.fillStyle=OL;ctx.beginPath();ctx.ellipse(X+16,Y+22,22,9,0,0,7);ctx.fill();ctx.fillStyle='#6a6a7a';ctx.beginPath();ctx.ellipse(X+16,Y+21,20,8,0,0,7);ctx.fill();ctx.fillStyle=full?'#2a3a7a':'#2a2a38';ctx.beginPath();ctx.ellipse(X+16,Y+21,14,5,0,0,7);ctx.fill();
-  ctx.strokeStyle=OL;ctx.lineWidth=7;ctx.beginPath();ctx.arc(X+16,Y+4,16,Math.PI*.95,Math.PI*2.05);ctx.stroke();ctx.strokeStyle='#8a8aa0';ctx.lineWidth=5;ctx.stroke();ctx.strokeStyle='#a8a8c0';ctx.lineWidth=1;ctx.beginPath();ctx.arc(X+16,Y+4,17.5,Math.PI*1.1,Math.PI*1.6);ctx.stroke();
-  HEADS.forEach((h,i)=>{const a=Math.PI*(1+i/(HEADS.length-1)),sx=X+16+Math.cos(a)*16,sy=Y+4+Math.sin(a)*16,on=S.heads.includes(h.b);if(on)glow(sx,sy,6,'rgba(150,220,255,.8)');ctx.fillStyle=on?'#c8f0ff':'#1e1e2a';ctx.beginPath();ctx.arc(sx,sy,2.2,0,7);ctx.fill()});
-  if(full){glow(X+16,Y+8,26,'rgba(160,210,255,.7)');ctx.lineWidth=2;for(let i=0;i<4;i++){ctx.strokeStyle=`rgba(210,235,255,${.85-i*.18})`;ctx.beginPath();ctx.arc(X+16,Y+8,3+i*3,time*2+i,time*2+i+3.5);ctx.stroke()}if(Math.random()<.15)emit(X+16,Y+8,1,{c:['#c8e8ff','#ffffff'],g:-25,sp:30,up:20,life:1,s:2})}
-  ctx.fillStyle=full?'#fff8c0':'#9a9aaa';ctx.beginPath();ctx.arc(X+16,Y-17,5,0,7);ctx.fill();ctx.fillStyle='#6a6a7a';ctx.beginPath();ctx.arc(X+18.5,Y-18,4.5,0,7);ctx.fill();
-  {const s=`🌙 Moon Portal ${n}/${HEADS.length}${S.rb<MOONRB?` · ⭐${MOONRB}`:''}`;ctx.font="bold 9px 'Pixelify Sans',sans-serif";ctx.textAlign='center';ctx.fillStyle='#000';ctx.fillText(s,X+17,Y-25);ctx.fillStyle=full?'#d8f0ff':'#a8b8d8';ctx.fillText(s,X+16,Y-26)}return}
+ case'moonportal':{drawMoonPortal(X,Y);return}
  case'earth':{const cx=X+16,cy=Y+16,r=70;glow(cx,cy,r*1.45,'rgba(90,160,255,.4)');ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.clip();ctx.fillStyle='#2a62c8';ctx.fillRect(cx-r,cy-r,r*2,r*2);
   ctx.fillStyle='#3a9a48';for(const[a,b,w,h]of[[-30,-20,44,28],[12,6,36,32],[-12,32,28,16],[28,-36,24,14],[-46,18,18,24]]){ctx.beginPath();ctx.ellipse(cx+a,cy+b,w/2,h/2,.4,0,7);ctx.fill()}
   ctx.fillStyle='#d8c070';ctx.beginPath();ctx.ellipse(cx+18,cy+12,8,6,.3,0,7);ctx.fill();ctx.fillStyle='#ffffff';ctx.beginPath();ctx.ellipse(cx,cy-r+6,30,8,0,0,7);ctx.fill();
@@ -2580,7 +2623,7 @@ function lightPass(lights,baseX,baseY){const id=BIO[curBio<0?0:curBio].id;let da
 const GLOWC=new Map();function glowOf(c){let v=GLOWC.get(c);if(v!==undefined)return v;v=null;if(c[0]==='#'&&c.length===7){const[r,g,b]=hexRGB(c),mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mx>190&&mx-mn>70)v=`${r},${g},${b}`}GLOWC.set(c,v);return v}
 
 const TINT={jungle:'rgba(20,70,20,.10)',rexland:'rgba(255,100,40,.07)',reef:'rgba(20,110,170,.16)',kelp:'rgba(10,90,80,.2)',wreck:'rgba(10,60,100,.2)',cave:'rgba(30,20,90,.22)',high:'rgba(20,110,190,.18)',city:'rgba(20,80,140,.2)',vents:'rgba(60,20,20,.2)',trench:'rgba(5,15,50,.24)',deep:'rgba(5,10,40,.26)',moon:'rgba(170,190,255,.06)',snow:'rgba(160,200,255,.07)',volcano:'rgba(255,80,20,.08)',swamp:'rgba(60,90,40,.10)',desert:'rgba(255,200,100,.06)',forest:'rgba(20,60,20,.07)'};
-const LIGHTOBJ={dinogate:[100,'255,190,110',.7,.5],deeparch:[110,'255,210,120',.85,.6],seagate:[95,'90,220,255',.8,.6],vent:[70,'255,120,40',.6,.5],gatepost:[60,'255,190,100',.6,.45],moonportal:[75,'170,210,255',.75,.5],earth:[150,'90,160,255',.6,.35],moonrock:[30,'200,220,255',.35,.3],fire:[150,'255,150,60',.95,.9],lavaspot:[60,'255,120,40',.7,.6],waystone:[75,'110,220,255',.75,.55],altar:[95,'200,120,255',.85,.7],crystal:[52,'255,200,255',.55,.22],charred:[34,'255,120,40',.45,.4],obsidianrock:[30,'170,90,255',.3,.3],mithrilrock:[30,'90,220,255',.3,.3],anvil:[26,'255,200,120',.25,.2]};
+const LIGHTOBJ={dinogate:[100,'255,190,110',.7,.5],deeparch:[110,'255,210,120',.85,.6],seagate:[95,'90,220,255',.8,.6],vent:[70,'255,120,40',.6,.5],gatepost:[60,'255,190,100',.6,.45],moonportal:[110,'150,200,255',.8,.55],earth:[150,'90,160,255',.6,.35],moonrock:[30,'200,220,255',.35,.3],fire:[150,'255,150,60',.95,.9],lavaspot:[60,'255,120,40',.7,.6],waystone:[75,'110,220,255',.75,.55],altar:[95,'200,120,255',.85,.7],crystal:[52,'255,200,255',.55,.22],charred:[34,'255,120,40',.45,.4],obsidianrock:[30,'170,90,255',.3,.3],mithrilrock:[30,'90,220,255',.3,.3],anvil:[26,'255,200,120',.25,.2]};
 const LIGHTMON={firejelly:[60,'255,140,80'],glowcrab:[55,'100,220,255'],bonefish:[40,'60,255,200'],ventcrab:[55,'255,110,30'],embereel:[50,'255,100,30'],angler:[80,'200,255,255'],abyjelly:[80,'150,120,255'],siren:[50,'255,120,220'],triton:[40,'80,220,220'],pirate:[36,'60,255,200'],abyshark:[30,'255,40,40'],moonslime:[60,'180,150,255'],astro:[50,'80,220,255'],golem:[60,'80,230,255'],b_moon:[120,'180,220,255'],b_realm:[120,'255,200,80'],b_volcano:[110,'255,80,20'],b_snow:[70,'160,220,255'],b_swamp:[70,'170,90,255'],magmaslime:[70,'255,140,40'],hellhound:[50,'255,60,20'],demon:[90,'255,80,20'],dragon:[100,'255,110,40'],unicorn:[55,'255,210,255'],babydragon:[34,'120,255,210'],skeleton:[24,'255,60,60']};
 function render(){ctx=mainCtx;ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingEnabled=false;R('#140f2c',0,0,W,H);
  const s=TS*ZOOM,hw=W/2/s,hh=H/2/s;
@@ -2717,7 +2760,7 @@ function renderPanel(){const b=$('pbody'),T=$('ptitle');
   <p>This resets <b>all skills to level 1</b>. You keep your coins, gear and bag.</p>
   <p><button class="btn big" data-rb ${ok?'':'disabled'}>${ok?'🌟 Be reborn':`${RQ-L} more ${SK.melee.n} levels needed`}</button></p>`}`;b.innerHTML+=charHTML()}
  else if(panel==='help'){T.textContent='Welcome to Emberfall';
-  b.innerHTML=`<p>🕹️ <b>Move</b> with the analog stick bottom-left (or WASD / arrow keys). Press the big <b>Attack</b> button bottom-right to fight the nearest enemy (or Enter) – your skills sit around it. <b>Tap</b> monsters, trees, rocks, fishing spots or people to fight, work or talk. Your hero walks there by himself and keeps going automatically.</p>
+  b.innerHTML=`<p>🎵 <b>Music</b>: <button class="btn" data-mus>${MUS.on?'On':'Off'}</button> Volume <input type="range" id="musvol" min="0" max="100" value="${Math.round(MUS.vol*100)}" style="vertical-align:middle;width:140px"> <span id="musvl">${Math.round(MUS.vol*100)}%</span><br><small>The music changes with the area, and bosses have their own battle theme. Tap 🎵 at the top (or press M) to switch it on or off.</small></p><p>🕹️ <b>Move</b> with the analog stick bottom-left (or WASD / arrow keys). Press the big <b>Attack</b> button bottom-right to fight the nearest enemy (or Enter) – your skills sit around it. <b>Tap</b> monsters, trees, rocks, fishing spots or people to fight, work or talk. Your hero walks there by himself and keeps going automatically.</p>
   <p>The overworld has <b>9 biomes</b>. The farther from the village, the stronger the monsters and the more valuable the resources. Open 🗺️ <b>Map</b> for an overview.</p>
   <p>🪓 Trees → Oak (15) → Willow in the swamp (30) → Frost pine (45) → Ember tree in the volcano (60)</p>
   <p>⛏️ Copper → Iron (15) → Gold in the desert (30) → Mithril in the snow (45) → Obsidian (60)</p>
@@ -2766,11 +2809,30 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='enter'&&!pane
 function resize(){DPR=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';ZOOM=clamp(W/(TS*10),1.15,2.6)}
 addEventListener('resize',resize);resize();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+/* ---------- Musik: wechselt je nach Gebiet, Bosskämpfe haben eigene Musik ---------- */
+const MUS={on:true,vol:.6,boss:false,started:false,T:{}};
+try{const m=JSON.parse(localStorage.getItem('emberfall-music')||'null');if(m){MUS.on=m.on!==false;MUS.vol=clamp(m.vol===undefined?.6:+m.vol,0,1)}}catch(e){}
+const MUSF={over:'music/1-oberwelt.mp3',magic:'music/2-magie.mp3',deep:'music/3-tiefsee.mp3',dino:'music/4-dino.mp3',boss:'music/5-boss.mp3'};
+for(const k in MUSF){const a=new Audio();a.preload='none';a.loop=true;a.src=MUSF[k];a._v=0;try{a.volume=0}catch(e){}MUS.T[k]=a}
+function musWant(){if(MUS.boss)return'boss';const z=zoneOf(P.y);if(z===1||z===2)return'magic';if(z===3)return'deep';const b=BIO[bio[P.y*MW+P.x]];return b&&b.xz?'dino':'over'}
+function musSave(){try{localStorage.setItem('emberfall-music',JSON.stringify({on:MUS.on,vol:MUS.vol}))}catch(e){}}
+function musUpdate(dt){if(!MUS.started)return;const want=MUS.on&&MUS.vol>0&&!document.hidden?musWant():null;
+ for(const k in MUS.T){const a=MUS.T[k],tgt=k===want?MUS.vol:0;a._v+=(tgt-a._v)*Math.min(1,dt*(tgt>a._v?.8:1.5));if(Math.abs(a._v-tgt)<.01)a._v=tgt;
+  if(k===want&&a.paused){const p=a.play();if(p&&p.catch)p.catch(()=>{})}
+  if(a._v<=0&&k!==want&&!a.paused)a.pause();
+  try{a.volume=clamp(a._v,0,1)}catch(e){}}}
+function musIcon(){const b=$('musbtn');if(b)b.textContent=MUS.on&&MUS.vol>0?'🎵':'🔇'}
+function musToggle(){MUS.on=!MUS.on;if(MUS.on&&MUS.vol<=0)MUS.vol=.6;musSave();musIcon();msg(MUS.on?'🎵 Music on':'🔇 Music off');if(panel==='help')renderPanel()}
+addEventListener('pointerdown',()=>{MUS.started=true},true);addEventListener('keydown',e=>{MUS.started=true;if(e.key==='m'||e.key==='M')musToggle()});
+$('musbtn').onclick=e=>{e.stopPropagation();MUS.started=true;musToggle()};
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='musvol'){MUS.vol=clamp(+e.target.value/100,0,1);MUS.on=MUS.vol>0;musSave();musIcon();const l=$('musvl');if(l)l.textContent=Math.round(MUS.vol*100)+'%'}});
+document.addEventListener('click',e=>{if(e.target&&e.target.dataset&&e.target.dataset.mus!==undefined){e.stopPropagation();musToggle()}});
+musIcon();
 load();applyCls();hud();drawMini();curBio=bio[P.y*MW+P.x];
 if(fresh){openPanel('help');msg('Welcome! Walk with the stick bottom-left, fight with the Attack button bottom-right – tap things to interact.')}else msg('Welcome back to Emberfall!');
 setTimeout(()=>banner(BIO[curBio]),400);
 let last=performance.now(),acc=0;
-function frame(t){let dt=Math.min(.05,(t-last)/1000);last=t;if(hitStop>0){hitStop-=dt;dt*=.12}time+=dt;acc+=dt;while(acc>=TICK){acc-=TICK;tick()}update(dt);atmoUpdate(dt);render();if(panel==='inv')drawPreview();requestAnimationFrame(frame)}
+function frame(t){let dt=Math.min(.05,(t-last)/1000);last=t;if(hitStop>0){hitStop-=dt;dt*=.12}time+=dt;acc+=dt;while(acc>=TICK){acc-=TICK;tick()}update(dt);musUpdate(dt);atmoUpdate(dt);render();if(panel==='inv')drawPreview();requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 }
 </script>
