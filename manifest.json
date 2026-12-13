@@ -1,14 +1,15 @@
 {
-  "name": "Emberfall – Pixel RPG",
+  "id": "com.markusnagy.emberfall",
+  "name": "Emberfall",
   "short_name": "Emberfall",
-  "description": "Pixel RPG with skills, crafting, monsters, bosses, pets, an underwater dungeon and rebirths.",
-  "lang": "en",
-  "start_url": "./",
+  "description": "A pixel RPG adventure: fight monsters, gather, craft, farm and explore a huge world.",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",
   "orientation": "any",
-  "background_color": "#2a1d14",
-  "theme_color": "#2a1d14",
+  "background_color": "#0f1a12",
+  "theme_color": "#0f1a12",
+  "lang": "en",
   "categories": [
     "games"
   ],
@@ -26,10 +27,30 @@
       "purpose": "any"
     },
     {
-      "src": "icons/maskable-512.png",
+      "src": "icons/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "store/screenshot-1.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow"
+    },
+    {
+      "src": "store/screenshot-2.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow"
+    },
+    {
+      "src": "store/screenshot-3.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow"
     }
   ]
 }

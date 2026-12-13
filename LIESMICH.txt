@@ -1,0 +1,35 @@
+EMBERFALL – App-Paket (Stand 13.12.2026)
+==========================================
+
+Inhalt
+------
+index.html          Startseite des Spiels
+css/style.css       Aussehen (Farben, Leisten, Menüs)
+js/game.js          Das komplette Spiel
+manifest.json       App-Infos für Android/Play Store (Paket-ID: com.markusnagy.emberfall)
+sw.js               Service Worker – schneller Start und Offline-Spielen
+icons/              App-Symbole (192, 512 und "maskable" 512)
+privacy.html        Datenschutzerklärung (für den Play Store nötig)
+.well-known/assetlinks.json   Verbindung Webseite <-> App (Fingerabdruck noch eintragen!)
+.nojekyll           Damit GitHub Pages den Ordner .well-known veröffentlicht
+store/              Bilder für den Store-Eintrag (Feature-Grafik 1024x500, 3 Screenshots 1080x1920)
+
+So lädst du es auf GitHub Pages hoch
+------------------------------------
+1. Zip entpacken.
+2. Im GitHub-Repository "markusnagy89-hue.github.io" die alten Spieldateien löschen.
+3. Den INHALT des Ordners "Emberfall" hochladen (nicht den Ordner selbst):
+   "Add file" -> "Upload files" -> alle Dateien und Ordner hineinziehen -> "Commit changes".
+   Wichtig: Der versteckte Ordner ".well-known" und die Datei ".nojekyll" müssen mit hoch.
+   Am Mac/Windows versteckte Dateien sichtbar machen oder sie einzeln per "Create new file" anlegen.
+4. Nach 1–2 Minuten ist das Spiel unter https://markusnagy89-hue.github.io/ erreichbar.
+   Datenschutz: https://markusnagy89-hue.github.io/privacy.html
+
+assetlinks.json
+---------------
+Den SHA-256-Fingerabdruck findest du in der Play Console unter
+"Test und Release" -> "App-Integrität" -> "App-Signatur". Kopiere ihn und ersetze damit den
+Text HIER_DEN_SHA256_FINGERABDRUCK_AUS_DER_PLAY_CONSOLE_EINFUEGEN.
+Ohne diesen Eintrag zeigt die App oben eine Adressleiste.
+
+Die Paket-ID com.markusnagy.emberfall nie ändern.
