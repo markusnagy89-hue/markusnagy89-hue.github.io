@@ -155,6 +155,8 @@ const MATS={
  magmarite:{n:'Magmarite',p:24,lvl:285,pal:['#ff4a10','#ffe080','#5a0a00'],glow:'rgba(255,80,20,.6)'}};
 const SLOTS={helm:{n:'Helmet',N:'Helmet',g:'m',c:1},shoulders:{n:'Shoulders',N:'Shoulders',g:'p',c:1},chest:{n:'Armor',N:'Armor',g:'f',c:2},legs:{n:'Leggings',N:'Leggings',g:'p',c:1.5},boots:{n:'Boots',N:'Boots',g:'p',c:1},sword:{n:'Sword',N:'Sword',g:'n',c:1.5}};
 const SLOTK=Object.keys(SLOTS),QM=[.7,1,1.3],QCOST=[10,20,35],END={m:'er',f:'e',n:'es',p:'e'};
+/* Schild: eigener Slot nur für den Gladiator */
+SLOTS.shield={n:'Shield',N:'Shield',g:'m',c:1.5};const EQK=[...SLOTK,'shield'],EINV=24;
 const QADJ=m=>MATS[m].wood?['Rotten','Sturdy','Polished']:[{copper:'Tarnished',iron:'Rusty',gold:'Tarnished',mithril:'Dull',obsidian:'Cracked',moonstone:'Dusty',firecoral:'Brittle',aquamarine:'Cloudy',orichalcum:'Tarnished',abyssite:'Murky',amber:'Cloudy',fossilite:'Chipped',magmarite:'Cracked'}[m],'Fine','Polished'];
 const cost=(sl,q)=>Math.round(QCOST[q]*SLOTS[sl].c),craftLvl=(m,q)=>MATS[m].lvl+q*5;
 /* Sonderschwerter: [Name, Form, Farben, Parierstange, Edelstein, Leuchten] – eines pro Monsterart */
@@ -790,11 +792,13 @@ for(const b of XBIO){const[cx,cy]=b.camp;obj[cy-2][cx-2]={t:'merchant'};obj[cy+2
 /* Stadt: Wegstücke, die erst nach der Stadt entstanden sind (Portale, Tür), ebenfalls pflastern */
 for(let y=V[1]-20;y<=V[1]+20;y++)for(let x=V[0]-24;x<=V[0]+24;x++)if(inb(x,y)&&y<MH0&&tile[y][x]===PA&&Math.hypot(x-V[0],y-V[1])<19)tile[y][x]=TC;
 /* ---------- Spielstand ---------- */
-const S={xp:{melee:0,hp:0,wc:0,mine:0,fish:0,cook:0,craft:0},inv:[],coins:0,tools:{axe:0,pick:0},eq:{helm:null,shoulders:null,chest:null,boots:null,sword:'log_sword_0'},hp:10,rb:0,seen:['vil'],heads:[],cls:'knight',pets:[],pet:null};
+const S={xp:{melee:0,hp:0,wc:0,mine:0,fish:0,cook:0,craft:0},inv:[],coins:0,tools:{axe:0,pick:0},eq:{helm:null,shoulders:null,chest:null,boots:null,sword:'log_sword_0',shield:null},hp:10,rb:0,seen:['vil'],heads:[],cls:'knight',pets:[],pet:null};
 /* Ausrüstungs-Gegenstände registrieren */
 for(const m in MATS)for(const sl of SLOTK)for(let q=0;q<3;q++){const v=MATS[m].p*QM[q],c=cost(sl,q);
  ITEMS[`${m}_${sl}_${q}`]={n:`${QADJ(m)[q]} ${MATS[m].n} ${SLOTS[sl].n}`,e:'🛡️',bg:MATS[m].pal[2],sell:Math.round(c*ITEMS[m].sell*1.6+5),eq:sl,mat:m,q,icon:true,
   dmg:sl==='sword'?Math.max(1,Math.round(v*1.2)):0,acc:sl==='sword'?+(v*.012).toFixed(3):0,def:sl==='sword'?0:+(v*.004*(sl==='chest'?2:1)).toFixed(4)}}
+for(const m in MATS)for(let q=0;q<3;q++){const v=MATS[m].p*QM[q],c=cost('shield',q);
+ ITEMS[`${m}_shield_${q}`]={n:`${QADJ(m)[q]} ${MATS[m].n} Shield`,e:'🛡️',bg:MATS[m].pal[2],sell:Math.round(c*ITEMS[m].sell*1.6+5),eq:'shield',mat:m,q,icon:true,dmg:0,acc:0,def:+(v*.006).toFixed(4)}}
 const ASL={helm:'hood',shoulders:'aguard',chest:'vest',legs:'apants',boots:'aboots',sword:'bow'};
 const ANOUN={helm:{n:'Hood',N:'Hood',g:'f'},shoulders:{n:'Shoulder Guard',N:'Shoulder Guard',g:'m'},chest:{n:'Vest',N:'Vest',g:'f'},legs:{n:'Trousers',N:'Trousers',g:'p'},boots:{n:'Hunter Boots',N:'Hunter Boots',g:'p'},sword:{n:'Bow',N:'Bow',g:'m'}};
 for(const m in MATS)for(const sl of SLOTK)for(let q=0;q<3;q++){const kn=ITEMS[`${m}_${sl}_${q}`];ITEMS[`${m}_${ASL[sl]}_${q}`]={...kn,n:`${QADJ(m)[q]} ${MATS[m].n} ${ANOUN[sl].n}`,cls:'archer'}}
@@ -823,7 +827,7 @@ function gearLook(id){if(!id||!ITEMS[id])return null;if(GL.has(id))return GL.get
  else{const M=MATS[it.mat];g={pal:M.pal,q:it.q,wood:!!M.wood,style:'straight',guard:M.wood?'#5a3a1f':M.pal[2],gem:it.q===2&&M.p>=8?'#c050ff':null,glow:it.q===2?M.glow:null,len:10+Math.round(M.p*.7)}}
  if(it.sp){g.n=24+Object.keys(SPECIAL).indexOf(it.sp);g.o=.55+Math.min(1,MON[it.sp].lvl/300)*.45;if(it.sp==='snowfox'){g.o=.92;g.len=30}}else{g.n=Object.keys(MATS).indexOf(it.mat);g.o=(MATS[it.mat].p-1)/23;g.mat=it.mat}
  g.a=it.cls==='archer';g.mg=it.cls==='mage';GL.set(id,g);return g}
-const eqStat=k=>SLOTK.reduce((a,s)=>a+(S.eq[s]?ITEMS[S.eq[s]][k]:0),0);
+const eqStat=k=>EQK.reduce((a,s)=>a+(S.eq[s]?ITEMS[S.eq[s]][k]:0),0);
 const gearDmg=()=>eqStat('dmg'),gearAcc=()=>eqStat('acc'),gearDef=()=>eqStat('def');
 const P={x:SPAWN.x,y:SPAWN.y,px:SPAWN.x,py:SPAWN.y,path:[],target:null,face:1,walk:0,act:0,tool:null,atk:0,flash:0,hurt:0,glow:0,dust:0,shop:null};
 /* Jedes Level braucht 50 % mehr Erfahrung als früher */
@@ -839,11 +843,13 @@ const maxMana=()=>Math.round((60+lvl('melee')*2.4)*(1+petB('mana'))),manaRegen=(
 function checkMage(){if(!UM&&S.rb>=MAXRB&&S.heads.includes('moon')){UM=true;later(3,()=>{msg('🔮 NEW CHARACTER UNLOCKED: the Mage! Switch at the altar.','#c8a0ff');floatT(P.px+.5,P.py-1.6,'🔮 Mage unlocked!','#c8a0ff',true)});save()}}
 /* Rohstoffe stapeln sich bis 5 pro Taschenplatz; Essen ebenso; Ausrüstung und Sonderteile belegen je einen Platz */
 const STK=5,stackable=k=>{const it=ITEMS[k];return!!it&&!it.eq};
-function invSlots(inv=S.inv){const c={};let n=0;for(const k of inv){if(stackable(k))c[k]=(c[k]||0)+1;else n++}for(const k in c)n+=Math.ceil(c[k]/(ITEMS[k].stk||STK));return n}
-const canAdd=k=>invSlots([...S.inv,k])<=INV;
+function invSlots(inv=S.inv){const c={};let n=0;for(const k of inv){if(stackable(k))c[k]=(c[k]||0)+1;else if(!ITEMS[k]?.eq)n++}for(const k in c)n+=Math.ceil(c[k]/(ITEMS[k].stk||STK));return n}
+const gearCnt=()=>S.inv.reduce((n,k)=>n+(ITEMS[k]?.eq?1:0),0);
+const canAdd=k=>ITEMS[k]?.eq?gearCnt()<EINV:invSlots([...S.inv,k])<=INV;
 const snap=()=>({q:S.q,bank:S.bank,kills:S.kills,bz:S.bz,ach:S.ach,farm:S.farm,xv:2,pets:[...S.pets],pet:S.pet,mv:5,heads:[...S.heads],seen:[...S.seen],xp:{...S.xp},inv:[...S.inv],coins:S.coins,tools:{...S.tools},mana:S.mana,eq:{...S.eq},hp:S.hp,rb:S.rb,x:P.x,y:P.y});
 const freshChar=cls=>({xv:2,mv:3,heads:[],seen:['vil'],xp:{},inv:[],coins:0,tools:{},eq:{sword:cls==='archer'?'log_bow_0':cls==='mage'?'log_staff_0':'log_sword_0'},hp:10,rb:0});
-function save(){try{store[S.cls]=snap();localStorage.setItem('emberfall-v1',JSON.stringify({ug:UG,ud:UD,ua:UA,um:UM,active:S.cls,chars:store,pr:PREM,pd:PRDAY,ab:ABEST}))}catch(e){}}
+let NOSAVE=false;
+function save(){if(NOSAVE)return;try{store[S.cls]=snap();localStorage.setItem('emberfall-v1',JSON.stringify({ug:UG,ud:UD,ua:UA,um:UM,active:S.cls,chars:store,pr:PREM,pd:PRDAY,ab:ABEST}))}catch(e){}}
 function applyCls(){const a=S.cls==='archer',mg=S.cls==='mage';SK.melee.n=a?'Ranged':mg?'Magic':'Melee';SK.melee.e=a?'🏹':mg?'🔮':'⚔️';$('skill').style.display=a?'grid':'none';$('sk1').style.display=$('sk2').style.display=mg?'grid':'none';$('sk3').style.display=S.rb>=THIRDRB?'grid':'none';$('gk1').style.display=$('gk2').style.display=GLAD()?'grid':'none';$('sk4').style.display=a?'grid':'none';{const b3=$('sk3');b3.firstChild.textContent=GLAD()?'🔥':a?'🦅':'🔱';b3.style.borderColor=GLAD()?'#ff7040':a?'#ffd54a':'#60f0e0'}$('mpbox').style.display=mg?'block':'none';layoutSkills()}
 const SKSLOT=[[118,104],[100,190],[24,214]];
 function layoutSkills(){const ord=GLAD()?['gk1','gk2','sk3']:S.cls==='archer'?['skill','sk4','sk3']:S.cls==='mage'?['sk1','sk2','sk3']:['sk3'];let i=0;for(const id of ord){const b=$(id);if(b.style.display==='none')continue;const p=SKSLOT[Math.min(i++,2)];b.style.right=`calc(${p[0]}px + env(safe-area-inset-right))`;b.style.bottom=`calc(${p[1]}px + env(safe-area-inset-bottom))`}const a=$('atk');a.firstChild.textContent=S.cls==='archer'?'⚔️':S.cls==='mage'?'🔮':GLAD()?'🗡️':'⚔️'}
@@ -854,7 +860,7 @@ function load(){S.farm=farmFix(null);farmApply();S.q=qFix(null);S.bank={};S.kill
 function parse(d){S.pets=(d.pets||[]).filter(id=>PETI[id]);S.pet=S.pets.includes(d.pet)?d.pet:null;S.mana=+d.mana||0;P.x=P.px=SPAWN.x;P.y=P.py=SPAWN.y;S.seen=['vil','field','lake'];S.heads=(d.heads||[]).filter(h=>HEADS.some(x=>x.b===h)||WHEADS.some(x=>x.b===h)||DHEADS.some(x=>x.b===h)||h==='moon');for(const sl of SLOTK)S.eq[sl]=null;
  {const xm=(d.xv||1)<2?XPMUL:1;for(const k in S.xp)S.xp[k]=Math.round((+d.xp?.[k]||0)*xm)}S.inv=(d.inv||[]).filter(i=>ITEMS[i]).slice(0,INV*20+4);S.coins=+d.coins||0;S.rb=clamp(+d.rb||0,0,maxRb());
  for(const k in S.tools)S.tools[k]=clamp(+d.tools?.[k]||0,0,3);S.hp=clamp(+d.hp||10,1,maxHp());
- if(d.eq){for(const sl of SLOTK){const id=d.eq[sl];S.eq[sl]=id&&ITEMS[id]?.eq===sl&&(ITEMS[id].cls||'knight')===S.cls?id:null}}
+ if(d.eq){for(const sl of EQK){const id=d.eq[sl];S.eq[sl]=id&&ITEMS[id]?.eq===sl&&(ITEMS[id].cls||'knight')===S.cls?id:null}}
  else if(d.tools){const M=['copper','iron','gold','mithril'],sw=clamp(d.tools.sword|0,0,3),ar=clamp(d.tools.armor|0,0,3);
   S.eq.sword=`${M[sw]}_sword_${sw?1:0}`;if(ar){S.eq.chest=`${M[ar]}_chest_1`;if(ar>=2)S.eq.helm=`${M[ar]}_helm_1`}}
  if(Array.isArray(d.seen))S.seen=[...new Set(['vil','field','lake',...d.seen])].filter(id=>BI[id]!==undefined);
@@ -1320,6 +1326,7 @@ function die(){msg('☠️ You were defeated and wake up in the nearest camp.','
 function craft(id){const it=ITEMS[id];if(!it||it.sp)return;const m=it.mat,c=cost(it.eq,it.q),need=craftLvl(m,it.q),have=S.inv.filter(i=>i===m).length;
  if(lvl('craft')<need){msg(`🔒 You need Crafting level ${need} (you have ${lvl('craft')}). Crafting XP comes from crafting lower qualities.`);return}
  if(have<c){msg(`You need ${c-have} more ${ITEMS[m].n} (${have}/${c}).`);return}
+ if(!canAdd(id)){msg(`Your equipment bag is full (${EINV}/${EINV}). Sell or drop something first.`);return}
  let r=c;S.inv=S.inv.filter(i=>{if(i===m&&r>0){r--;return false}return true});S.inv.push(id);
  addXp('craft',c*(6+MATS[m].lvl*1.5));sfx('craft');if(it.q===2)sfx('craftRare');msg(`⚒️ Crafted: ${it.n}`,'#ffd54a');
  const ax=(P.anvil?P.anvil.x:P.x)*TS+16,ay=(P.anvil?P.anvil.y:P.y)*TS+12;emit(ax,ay,16,{c:['#fff3a0','#ffd54a','#ff9a3c','#fff'],sp:140,up:120,s:2,life:.5});if(it.q===2)emit(ax,ay,14,{ring:45,g:-20,life:.8,c:[...MATS[m].pal.slice(0,2),'#fff'],s:2.5})}
@@ -1336,7 +1343,7 @@ const LORE={gem:'A sparkling gem. Monsters drop it now and then, bosses always. 
  scale:'A shimmering scale from a Baby Dragon in the Rainbow Realm (20% drop). Collectors pay well for it.',
  dheart:'The still-glowing heart of a Dragon from the Rainbow Realm (25% drop). One of the most valuable things you can sell.',
  burnt:'Charred to a crisp. It can’t be eaten and nobody wants to buy it – drop it to free the slot.'};
-function itemDesc(k){const SW={helm:'helmet',shoulders:'shoulders',chest:'chest armor',legs:'leggings',boots:'boots'},it=ITEMS[k],cl=it.cls||'knight',cn=cl==='knight'?(UG?'Gladiator':'Knight'):cl==='archer'?'Archer':'Mage';let type='',txt='',st=[];
+function itemDesc(k){const SW={helm:'helmet',shoulders:'shoulders',chest:'chest armor',legs:'leggings',boots:'boots',shield:'shield'},it=ITEMS[k],cl=it.cls||'knight',cn=cl==='knight'?(UG?'Gladiator':'Knight'):cl==='archer'?'Archer':'Mage';let type='',txt='',st=[];
  if(it.eq){const sl=SLOTS[it.eq].n;if(it.sp){const d=MON[it.sp],wp=it.eq==='sword';type=`🌟 Special ${wp?(cl==='archer'?'bow':cl==='mage'?'staff':'sword'):SW[it.eq]} · ${cn}`;
    txt=`A legendary ${wp?'weapon':'piece of armor'} dropped by <b>${d.n}</b> (Lv ${d.lvl}) – a very rare find. `+(wp?'Glowing particles swirl around the grip and up to the tip.':`Glowing sparks rise from it. Wear all 4 pieces of the ${spBase(it.sp)} set and a double spiral of light surrounds you.`)}
   else{const M=MATS[it.mat];type=`${['Rough','Standard','Masterwork'][it.q]} ${M.n} ${it.eq==='sword'?(cl==='archer'?'bow':cl==='mage'?'staff':'sword'):SW[it.eq]} · ${cn}`;
@@ -1348,7 +1355,7 @@ function itemDesc(k){const SW={helm:'helmet',shoulders:'shoulders',chest:'chest 
  else if(MATS[k]&&RSRC[k]){const r=RES[RSRC[k]],M=MATS[k];type=M.wood?'🪵 Wood':'🪨 Ore';txt=`Gathered from ${RWHERE[RSRC[k]]} (${SK[r.sk].n} Lv ${r.lvl}). At the Smithy it becomes ${M.n} gear (Crafting Lv ${M.lvl}+). Stacks up to ${STK} per slot.`}
  else{type=k==='burnt'?'🗑️ Junk':'💰 Treasure';txt=LORE[k]||'A valuable find. Sell it at any merchant.'}
  return{type,txt,st}}
-function descCard(k,act){const it=ITEMS[k],D=itemDesc(k);return`<div class="desc ${qcls(k)}"><div class="dh"><span class="ic" style="background:${it.bg}">${itemImg(k,38)}</span><div><b style="color:${RAR[rarOf(k)].c}">${it.n}</b><small><b style="color:${RAR[rarOf(k)].c}">${RAR[rarOf(k)].n}</b> · ${D.type}</small></div></div>
+function descCard(k,act){const it=ITEMS[k],D=itemDesc(k);return`<div class="desc ${qcls(k)}"><div class="dh"><span class="ic${shc(k)}" style="background:${it.bg}">${itemImg(k,38)}</span><div><b style="color:${RAR[rarOf(k)].c}">${it.n}</b><small><b style="color:${RAR[rarOf(k)].c}">${RAR[rarOf(k)].n}</b> · ${D.type}</small></div></div>
  <p>${D.txt}</p>${D.st.length?`<div class="dst">${D.st.map(x=>`<span>${x}</span>`).join('')}</div>`:''}<div class="dbt">${act}<span>Sells for ${it.sell} 🪙</span></div></div>`}
 let invSel=-1,invSelK=null;
 const healOf=(k,mana)=>{const it=ITEMS[k];if(!it||!it.heal)return 0;return mana?(it.pct?Math.max(it.heal*MANAFOOD,Math.round(maxMana()*it.pct)):it.heal*MANAFOOD):(it.pct?Math.max(it.heal,Math.round(maxHp()*it.pct)):it.heal)};
@@ -1365,7 +1372,7 @@ let qfSig='';function quickFood(){const el=$('food');if(!el)return;const i=bestF
  el.querySelector('small').textContent=mg?`+${healOf(k,true)}🔷`:`+${healOf(k)}❤️`;el.querySelector('b').textContent=n;el.setAttribute('aria-label',`Eat ${ITEMS[k].n}`)}
 function equip(i){const k=S.inv[i],it=ITEMS[k];if(!it||!it.eq)return;if((it.cls||'knight')!==S.cls){msg(`Only the ${CLSN[it.cls||'knight']} can wear that. You can still sell it.`);return}const old=S.eq[it.eq];S.eq[it.eq]=k;S.inv.splice(i,1);if(old)S.inv.push(old);
  msg(`Equipped: ${it.n} (${statTxt(it)})`);P.glow=.8;if(it.sp){const g=gearLook(k);for(let j=0;j<24;j++)later(j*.03,()=>{const a=j*.8;emit(P.px*TS+16+Math.cos(a)*12,P.py*TS+28-j*1.5,1,{c:[g.gem,g.pal[1],'#fff'],g:-15,sp:8,up:8,life:.9,s:2})})}emit(P.px*TS+16,P.py*TS+14,12,{c:[...(gearLook(k).pal),'#fff'],g:-40,sp:50,s:2,life:.7})}
-function unequip(sl){if(!S.eq[sl])return;if(!canAdd(S.eq[sl])){msg('Your bag is full.');return}S.inv.push(S.eq[sl]);S.eq[sl]=null}
+function unequip(sl){if(!S.eq[sl])return;if(!canAdd(S.eq[sl])){msg('Your equipment bag is full.');return}S.inv.push(S.eq[sl]);S.eq[sl]=null}
 const statTxt=it=>it.eq==='sword'?`${it.cls==='mage'?'🔮':it.cls?'🏹':'⚔️'} +${it.dmg} damage · 🎯 +${Math.round(it.acc*100)}%`:`🛡️ −${(it.def*100).toFixed(1)}% accuracy`;
 function useDoor(o){if(o.to==='realm'){if(S.rb<DOORRB){msg(`🔒 The door is locked. It opens at ${DOORRB} rebirths (you have ${S.rb}).`,'#e0b0ff');return}
   teleport(REALM.x,REALM.y+1);msg('🌈 You step through the door into the Rainbow Realm …','#e0b0ff')}
@@ -1598,8 +1605,17 @@ function drawBow(g,pl){if(g&&g.spk==='snowfox')return drawPlushBow(g,pl);const d
 
 /* Rüstungsteile als Symbol (32×32) */
 function gp(g,fl){return fl?['#ffffff','#ffffff','#ffffff']:g.q===0?[sh(g.pal[0],-.22),sh(g.pal[1],-.25),g.pal[2]]:g.pal}
-function qfx(g,x,y,w,h){if(g.q===0){R(g.wood?'#3a2a14':'#8a4a1a',x+w*.3,y+h*.45,1.5,1.5);R(g.wood?'#5a7a3a':'#a05a20',x+w*.72,y+h*.1,1,1)}
- if(g.q===2&&((time*.7+x*.13)%2.5)<.18)R('#ffffff',x+w*.6,y,1,h)}
+let ICONQ=false;
+function qfx(g,x,y,w,h){if(g.q===0){R(g.wood?'#3a2a14':'#8a4a1a',x+w*.3,y+h*.45,1.5,1.5);R(g.wood?'#5a7a3a':'#a05a20',x+w*.72,y+h*.1,1,1);return}
+ if(g.special){if(g.q===2&&((time*.7+x*.13)%2.5)<.18)R('#ffffff',x+w*.6,y,1,h);return}
+ const ga=ctx.globalAlpha;
+ if(ICONQ){/* Symbol: fester Glanzstreifen */ctx.globalAlpha=ga*(g.q===1?.35:.75);R('#ffffff',x+w*.6,y,1,h*.8);R('#ffffff',x+w*.6+1.5,y,.6,h*.5);
+  if(g.q===2){ctx.globalAlpha=ga*.9;R('#fff4c0',x+w*.25,y+h*.15,1.4,1.4);R('#ffd070',x+w*.8,y+h*.7,1,1)}ctx.globalAlpha=ga;return}
+ if(g.q===1){/* leichter Glanz: seltener, schwacher Lichtstreif */if(((time*.45+x*.13)%4)<.16){ctx.globalAlpha=ga*.4;R('#ffffff',x+w*.6,y,1,h);ctx.globalAlpha=ga}return}
+ /* Meisterstück: heller Lichtstreif + warmes, langsames Blinken */
+ if(((time*.7+x*.13)%2.5)<.18)R('#ffffff',x+w*.6,y,1,h);
+ const p=.5+.5*Math.sin(time*2.6+x*.21);ctx.globalAlpha=ga*(.15+.45*p);R('#ffb040',x+w*.22,y+h*.3,1.6,1.6);R('#ffd27a',x+w*.78,y+h*.62,1.2,1.2);
+ ctx.globalAlpha=ga*(.06+.12*p);R('#ffa030',x,y,w,h);ctx.globalAlpha=ga}
 /* Verzierungen der Sonder-Rüstung: Motiv passend zum Monster (Flammen, Kristalle, Zacken, Wellen, Knochen, Regenbogen, Gold) */
 function spMotif(st,x,y,k,g){const p=g.pal,gm=g.gem,t=time;switch(st){
  case'flame':for(let i=-1;i<=1;i++){const h=(3+Math.abs(Math.sin(t*8+i*2))*2.5)*k*(i?0.7:1);poly(i?p[0]:p[1],[x+i*2.2*k-1.4*k,y,x+i*2.2*k,y-h,x+i*2.2*k+1.4*k,y])}break;
@@ -1743,7 +1759,12 @@ function setFx(cx,cy,G4,front){if(G4.length<4)return;const g=G4[0],key=g.spk||g.
 function pieceDeco(sl,g){const k=1.5;if(sl==='helm')armDeco('helm',g,16,g.mg?12:g.a?6:10,k);
  else if(sl==='shoulders'){if(g.a)armDeco('shoulders',g,11,9,k*.9,1);else for(const[x,sd]of[[8,-1],[24,1]])armDeco('shoulders',g,x,g.mg?10:11,k*.9,sd)}
  else if(sl==='chest')armDeco('chest',g,16,16,k);else if(sl==='boots')for(const x of g.mg?[8,21]:[9,20])armDeco('boots',g,x,22,k*.9);else if(sl==='legs')for(const x of[11,21])armDeco('legs',g,x,16,k*.9)}
-function drawPiece(sl,g){const m=gp(g);
+function drawShield(g,x,y,s,fl){const m=gp(g,fl);ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+ poly(m[2],[0,0,24,0,24,11,12,27,0,11]);poly(m[0],[3,3,21,3,21,11,12,23,3,11]);
+ if(g.wood){for(const px of[8,12,16])R(m[2],px,3,.9,15)}else{R(m[1],4,4,16,1.4);R(m[2],11.4,4,1.2,17)}
+ B(m[1],9.5,8.5,5,5);R(m[2],11.4,10.4,1.2,1.2);if(g.q>=1)R(m[1],4,5,1.3,6);if(g.q===2&&!g.gem)B(g.wood?'#3a8a3a':'#c03030',10.5,15,3,4);if(g.gem)R(g.gem,11,10,2,2);
+ if(!fl)qfx(g,4,4,16,9);ctx.restore()}
+function drawPiece(sl,g){const m=gp(g);if(sl==='shield'){drawShield(g,4,2,1);return}
  if(g.mg&&sl==='helm'){poly(m[0],[3,24,29,24,29,27,3,27]);poly(m[0],[9,24,23,24,19,11,11,3]);R(m[2],9,21,14,3);R(m[1],14,9,2,8);if(g.q===2)R('#ffe080',15,15,2,2);qfx(g,10,8,12,12)}
  else if(g.mg&&sl==='shoulders'){poly(m[0],[4,24,6,7,12,16,16,14,20,16,26,7,28,24]);R(m[1],7,10,2,10);R(m[1],23,10,2,10);qfx(g,8,12,16,10)}
  else if(g.mg&&sl==='chest'){poly(m[0],[10,4,22,4,26,29,6,29]);R(m[1],15,5,2,23);R(m[2],7,26,18,2);R('#e0c050',10,13,12,2);if(g.gem)R(g.gem,15,9,2,2);qfx(g,10,8,12,16)}
@@ -1765,11 +1786,13 @@ function drawPiece(sl,g){const m=gp(g);
  pieceDeco(sl,g)}
 const ICONS=new Map();
 function icon(id){if(ICONS.has(id))return ICONS.get(id);let url='';const c=document.createElement('canvas');c.width=c.height=40;
- try{const x=c.getContext('2d');ctx=x;x.imageSmoothingEnabled=false;const it=ITEMS[id],g=gearLook(id);
+ try{const x=c.getContext('2d');ctx=x;ICONQ=true;x.imageSmoothingEnabled=false;const it=ITEMS[id],g=gearLook(id);
   if(it.eq==='sword'&&it.cls==='mage'){x.translate(16,22);x.rotate(.5);drawItem({k:'staff',g})}else if(it.eq==='sword'&&it.cls){x.translate(15,20);x.rotate(-.5);drawItem({k:'bow',g,pull:0})}else if(it.eq==='sword'){x.translate(20,20);x.rotate(.785);x.translate(0,(g.len+6)/2-3);drawItem({k:'sword',g})}else{x.translate(4,4);drawPiece(it.eq,g)}
-  url=c.toDataURL()}catch(e){}ctx=mainCtx;ICONS.set(id,url);return url}
+  url=c.toDataURL()}catch(e){}ICONQ=false;ctx=mainCtx;ICONS.set(id,url);return url}
 const itemImg=(k,sz=30)=>ITEMS[k].icon?`<img class="px" src="${icon(k)}" width="${sz}" height="${sz}" alt="">`:ITEMS[k].e;
 const qcls=k=>'r'+rarOf(k);
+const shc=k=>{const it=ITEMS[k];return it&&it.mat&&!it.sp&&it.q!==undefined?' g'+it.q:''};
+const DOLL=`<svg class="dfig" viewBox="0 0 100 180" aria-hidden="true"><g stroke="#3a2414" stroke-width="1.6" stroke-linejoin="round" fill="#e2b48a"><path d="M30 42 Q24 46 21 62 L15 92 Q13 98 17 99 Q21 99 22 93 L30 66 Z"/><path d="M70 42 Q76 46 79 62 L85 92 Q87 98 83 99 Q79 99 78 93 L70 66 Z"/><path d="M37 112 L35 150 Q34 160 33 168 L25 171 Q24 175 30 175 L44 174 Q46 166 46 160 L49 116 Z"/><path d="M63 112 L65 150 Q66 160 67 168 L75 171 Q76 175 70 175 L56 174 Q54 166 54 160 L51 116 Z"/><path d="M44 26 L44 33 L56 33 L56 26 Z"/><path d="M30 40 Q50 31 70 40 L68 70 Q66 86 63 100 L37 100 Q34 86 32 70 Z"/><circle cx="50" cy="17" r="12"/><path d="M38 15 Q40 3 50 4 Q60 3 62 15 Q58 9 50 9 Q42 9 38 15 Z" fill="#6a4426"/><path d="M36 98 L64 98 L66 116 L52 119 L50 114 L48 119 L34 116 Z" fill="#efe6d2"/></g><g fill="none" stroke="#a8784e" stroke-width="1"><path d="M40 50 Q50 54 60 50"/><path d="M50 56 L50 88"/><path d="M43 70 L57 70 M43 80 L57 80"/></g><g fill="#3a2414"><circle cx="45.5" cy="17" r="1.3"/><circle cx="54.5" cy="17" r="1.3"/></g><path d="M46 23 Q50 25 54 23" fill="none" stroke="#3a2414" stroke-width="1"/></svg>`;
 function leg(x,y,a,p,b){ctx.save();ctx.translate(x,y);ctx.rotate(a);if(HDM){hdLeg(p,b);ctx.restore();return}B(p,-2,0,4,7);B(b,-2,6,5,3);R(sh(b,.3),-1,6,3,1);
  if(HDM&&b!=='#ffffff'){ctx.fillStyle=sh(p,-.35);ctx.fillRect(.6,.5,.35,5);ctx.fillStyle=sh(p,.3);ctx.fillRect(-1.5,.5,.35,5);ctx.fillStyle=sh(b,-.5);ctx.fillRect(-2,8.4,5,.6);ctx.fillStyle=sh(b,.5);ctx.fillRect(-1.6,6.2,.3,1.6);ctx.fillStyle='rgba(255,240,200,.7)';ctx.fillRect(-.2,6.9,1.6,.3);ctx.fillRect(-.2,7.7,1.6,.3)}ctx.restore()}
 function arm(x,y,a,sl,sk,held,irot,trail){let tip=null;ctx.save();ctx.translate(x,y);
@@ -2000,6 +2023,7 @@ function human(X,Y,o){
  if(o.horns){poly('#e8e0c8',[-4,hy-1,-9,hy-9,-2,hy-2]);poly('#e8e0c8',[3,hy-1,6,hy-9,5,hy-1])}
  if(o.hat){const hc=Wc(o.hat);B(hc,-7,hy-1,15,2);B(hc,-4,hy-7,9,6);R(sh(hc,.3),-3,hy-6,2,4);R('#d8b040',-4,hy-2,9,1)}
  if(o.apron){B(o.apron,-3,-19+bob,7,10);R(sh(o.apron,-.2),-3,-12+bob,7,1)}
+ if(G_.shield)drawShield(G_.shield,-1.5,-25.5+bob,.44,o.flash);
  const tip=arm(1,-20+bob,fa,shirt,skin,o.held,irot,trail);
  ctx.restore();
  if(tip&&ctx.getTransform)return ctx.getTransform().invertSelf().transformPoint(tip);
@@ -5577,7 +5601,7 @@ const LOOKM={skin:'#f1c27d',hair:'#c8c8e0',shirt:'#4a2a8a',pants:'#3a2a6a',boots
 const LOOKA={skin:'#f1c27d',hair:'#d8b050',shirt:'#3a7a3a',pants:'#5a4a2a',boots:'#4a3020',belt:'#4a2e16',cape:'#2a5a2a',seed:0,quiver:true};
 const LOOKG={...LOOK,shirt:'#8a2a1a',pants:'#4a2a1a',cape:'#c8a030',belt:'#d8b040',hair:'#3a2010'};
 const clsLook=()=>S.cls==='archer'?LOOKA:S.cls==='mage'?LOOKM:GLAD()?LOOKG:LOOK;
-const looks=()=>({...clsLook(),gear:{helm:gearLook(S.eq.helm),shoulders:gearLook(S.eq.shoulders),chest:gearLook(S.eq.chest),legs:gearLook(S.eq.legs),boots:gearLook(S.eq.boots)},rb:S.rb,rbc:rbCol(),cape:S.rb>=25?'#6a2a9a':clsLook().cape});
+const looks=()=>({...clsLook(),gear:{helm:gearLook(S.eq.helm),shoulders:gearLook(S.eq.shoulders),chest:gearLook(S.eq.chest),legs:gearLook(S.eq.legs),boots:gearLook(S.eq.boots),shield:S.cls==='knight'?gearLook(S.eq.shield):null},rb:S.rb,rbc:rbCol(),cape:S.rb>=25?'#6a2a9a':clsLook().cape});
 /* Sonder-Rüstung: Leuchtpunkte kreisen um den Körper; komplettes Set = Doppelspirale vom Boden bis über den Kopf */
 function spAura(cx,cy,G,full,front){ctx.save();ctx.globalCompositeOperation='lighter';const n=G.length*4;
  for(let i=0;i<n;i++){const g=G[i%G.length],a=time*1.6+i/n*6.283,z=Math.sin(a);if((z>0)!==!!front)continue;const x=cx+Math.cos(a)*13,y=cy-16+z*4+Math.sin(time*2+i)*3;
@@ -6929,16 +6953,27 @@ function renderPanel0(){const b=$('pbody'),T=$('ptitle');if(farmPanel(T,b))retur
    ['mage','🔮','Mage','The only hero who beats big groups: every spell chains to more enemies – but has little health. Skills: 🌧️ Mana Rain, 👿 Mana Demon · at 100 rebirths 🔱 Mana Blessing.']]
   .map(([c,e,n,d])=>`<button class="btn" data-pick="${c}" style="display:block;width:100%;max-width:520px;text-align:left;margin:0 0 8px;padding:10px 12px"><span style="font-size:22px">${e} ${n}</span><br><span style="font-weight:500;font-size:13px;font-family:system-ui,sans-serif">${d}</span></button>`).join('');return}
  if(panel==='inv'){T.textContent=`Bag (${invSlots()}/${INV} slots)`;
-  let h=`<div class="eq"><canvas id="pv" width="120" height="120"></canvas><div class="eql"><div class="eqs">${SLOTK.map(sl=>{const k=S.eq[sl];return k?`<div class="${qcls(k)}${invSel==='e:'+sl?' sel':''}" data-uneq="${sl}" title="${ITEMS[k].n}" style="background:${ITEMS[k].bg}">${itemImg(k,32)}</div>`:`<div data-uneq="${sl}">${slotName(sl)}</div>`}).join('')}</div>
-   <div>⚔️ Damage <b>+${gearDmg()+S.rb}</b> · 🎯 <b>+${Math.round(gearAcc()*100)}%</b> · 🛡️ <b>−${(gearDef()*100).toFixed(1)}%</b></div>
+  let h=`<div class="eq"><div class="eql">
    <div>🪓 ${TIERS[S.tools.axe]} Axe · ⛏️ ${TIERS[S.tools.pick]} Pickaxe</div>${S.farm?canBarHTML():''}<div data-heads style="cursor:pointer;text-decoration:underline">💀 Boss heads: <b>${HEADS.filter(h=>S.heads.includes(h.b)).length}/${HEADS.length}</b> ${HEADS.filter(h=>S.heads.includes(h.b)).map(h=>h.e).join('')}${S.heads.includes('moon')?'👑':''}</div>${S.rb?`<div>⭐ from rebirths: <b>+${S.rb}</b></div>`:''}</div></div>`;
   if(typeof invSel==='string'){const sl=invSel.slice(2),k=S.eq[sl];if(k)h+=descCard(k,`<button class="btn" data-uneq="${sl}">↩️ Take off</button>`);else invSel=-1}
   else if(invSel>=0&&S.inv[invSel]===invSelK){const k=invSelK,it=ITEMS[k];h+=descCard(k,it.eq?(((it.cls||'knight')===S.cls)?`<button class="btn" data-i="${invSel}">✅ Equip</button>`:''):it.heal?`<button class="btn" data-i="${invSel}">🍽️ Eat</button>`:'')}
   else invSel=-1;
   h+=`<div class="grid">`;
-  const E=[],open={};S.inv.forEach((k,i)=>{if(stackable(k)){const o=open[k];if(o&&o.n<STK){o.n++;return}const e={k,i,n:1};open[k]=e;E.push(e)}else E.push({k,i,n:1})});
+  const E=[],open={};S.inv.forEach((k,i)=>{if(ITEMS[k].eq)return;if(stackable(k)){const o=open[k];if(o&&o.n<STK){o.n++;return}const e={k,i,n:1};open[k]=e;E.push(e)}else E.push({k,i,n:1})});
   for(let j=0;j<Math.max(INV,E.length);j++){const e=E[j];h+=e?`<div class="slot ${qcls(e.k)}${invSel===e.i?' sel':''}" data-i="${e.i}" style="background:${ITEMS[e.k].bg}" title="${ITEMS[e.k].n}">${itemImg(e.k,34)}${stackable(e.k)?`<b class="cnt">${e.n}</b>`:''}</div>`:'<div class="slot"></div>'}
-  h+=`</div><p>Tap an item to see what it is. Tap it again – or use the button in the description – to equip or eat it. Equipped items above work the same way and can be taken off. Resources and food stack up to 5 per slot.</p><button class="btn ${dropMode?'on':''}" data-drop>${dropMode?'🗑️ Drop mode: ON':'🗑️ Drop mode'}</button>`;b.innerHTML=h;drawPreview()}
+  h+=`</div><p>Tap an item to see what it is. Tap it again – or use the button in the description – to eat it. Resources and food stack up to 5 per slot. Your gear has its own bag: tap <b>🛡️ Equip</b> below.</p><button class="btn ${dropMode?'on':''}" data-drop>${dropMode?'🗑️ Drop mode: ON':'🗑️ Drop mode'}</button>`;b.innerHTML=h;drawPreview()}
+ else if(panel==='equip'){const GL=S.cls==='knight',sls=[...SLOTK,...(GL?['shield']:[])],gi=[];S.inv.forEach((k,i)=>{if(ITEMS[k].eq)gi.push(i)});
+  T.textContent=`🛡️ Equipment (${gi.length}/${EINV} slots)`;
+  const POS={helm:[50,12],sword:[18,38],chest:[50,38],shield:[82,38],shoulders:[18,64],legs:[50,64],boots:[50,89]};
+  const EMO={helm:'🪖',shoulders:'🎽',chest:'👕',legs:'👖',boots:'🥾',sword:S.cls==='archer'?'🏹':S.cls==='mage'?'🪄':'🗡️',shield:'🛡️'};
+  const LN=[[50,12,50,38],[50,38,50,64],[50,64,50,89],[18,38,50,38],[18,38,18,64],...(GL?[[50,38,82,38]]:[])];
+  let h=`<div class="ewrap"><div class="ecross">${LN.map(([x1,y1,x2,y2])=>`<i class="elink${x1===x2?' v':''}" style="left:${Math.min(x1,x2)}%;top:${Math.min(y1,y2)}%;${x1===x2?`height:${y2-y1}%`:`width:${x2-x1}%`}"></i>`).join('')}${sls.map(sl=>{const k=S.eq[sl],[x,y]=POS[sl];return`<div class="es${k?' '+qcls(k)+shc(k):''}${invSel==='e:'+sl?' sel':''}" data-uneq="${sl}" style="left:${x}%;top:${y}%${k?';background-color:'+ITEMS[k].bg:''}" title="${k?ITEMS[k].n:slotName(sl)}">${k?itemImg(k,34):`<span class="ee">${EMO[sl]}</span><small>${slotName(sl)}</small>`}</div>`}).join('')}</div><div class="egrid">`;
+  for(let j=0;j<EINV;j++){const i=gi[j],k=S.inv[i];h+=i!==undefined?`<div class="slot ${qcls(k)}${shc(k)}${invSel===i?' sel':''}" data-i="${i}" style="background:${ITEMS[k].bg}" title="${ITEMS[k].n}">${itemImg(k,32)}</div>`:'<div class="slot"></div>'}
+  h+=`</div></div><div class="estat">⚔️ Damage <b>+${gearDmg()+S.rb}</b> · 🎯 <b>+${Math.round(gearAcc()*100)}%</b> · 🛡️ <b>−${(gearDef()*100).toFixed(1)}%</b></div>`;
+  if(typeof invSel==='string'){const sl=invSel.slice(2),k=S.eq[sl];if(k)h+=descCard(k,`<button class="btn" data-uneq="${sl}">↩️ Take off</button>`);else invSel=-1}
+  else if(invSel>=0&&S.inv[invSel]===invSelK&&ITEMS[invSelK].eq){const k=invSelK,it=ITEMS[k];h+=descCard(k,((it.cls||'knight')===S.cls)?`<button class="btn" data-i="${invSel}">✅ Equip</button>`:'')}
+  else invSel=-1;
+  h+=`<p>Tap a piece to see it, tap again to put it on. Tap a slot on the figure to take a piece off.${GL?' As Gladiator you also carry a 🛡️ shield.':''}</p><button class="btn ${dropMode?'on':''}" data-drop>${dropMode?'🗑️ Drop mode: ON':'🗑️ Drop mode'}</button>`;b.innerHTML=h}
  else if(panel==='heads'){const n=HEADS.filter(h=>S.heads.includes(h.b)).length;T.textContent=`💀 Boss heads ${n}/${HEADS.length}`;
   b.innerHTML=`<p>${n>=HEADS.length?(S.rb>=MOONRB?'All heads collected! The 🌙 Moon Portal in the village is open.':`All heads collected! For the 🌙 Moon Portal you still need ${MOONRB} rebirths (you have ${S.rb}).`):`Every biome has a boss. It constantly regenerates health. You only beat it if you deal more damage per second than it heals. With all ${HEADS.length} heads and ${MOONRB} rebirths the 🌙 Moon Portal in the village opens. Bosses are shown as 💀 on the map.`}</p>`+
   HEADS.map(h=>{const d=MON[h.boss],bb=BIO[BI[h.b]],on=S.heads.includes(h.b);return`<div class="row"><span class="ic" style="background:${on?'#4a3414':'#1a120c'}">${on?h.e:'🔒'}</span><span class="n">${d.n}<br><small>${bb.e} ${bb.n} · Lv ${d.lvl} · ${d.hp} HP · heals ${d.regen}/s</small></span>${on?'✅':''}</div>`}).join('')+
@@ -6949,8 +6984,8 @@ function renderPanel0(){const b=$('pbody'),T=$('ptitle');if(farmPanel(T,b))retur
  else if(panel==='craft'){const cl=lvl('craft'),cnt=m=>S.inv.filter(i=>i===m).length;T.textContent=`⚒️ Smithy · Crafting Lv ${cl}`;
   let h=`<div class="chips">${Object.keys(MATS).map(m=>`<button class="chip ${m===craftMat?'on':''}" data-mat="${m}">${ITEMS[m].e} ${ITEMS[m].n} (${cnt(m)})</button>`).join('')}</div>`;
   const m=craftMat,have=cnt(m);h+=`<p>From <b>${ITEMS[m].n}</b> (you have ${have}) you can craft:</p>`;
-  for(const sl of SLOTK){h+=`<div class="ch">${slotName(sl)}</div><div class="cq">`+[0,1,2].map(q=>{const id=gid(m,sl,q),it=ITEMS[id],c=cost(sl,q),L=craftLvl(m,q),ok=cl>=L&&have>=c;
-    return`<button class="cb${ok?'':' off'}" data-craft="${id}">${itemImg(id,28)}<b>${QADJ(m)[q]}</b><small><span style="color:${have>=c?'inherit':'#ff7070'}">${c}×</span> · <span style="color:${cl>=L?'inherit':'#ff7070'}">${cl>=L?'':'🔒 '}Lv ${L}</span></small><small>${it.eq==='sword'?`⚔️+${it.dmg}`:`🛡️−${(it.def*100).toFixed(1)}%`}</small></button>`}).join('')+'</div>'}
+  for(const sl of[...SLOTK,...(S.cls==='knight'?['shield']:[])]){h+=`<div class="ch">${slotName(sl)}</div><div class="cq">`+[0,1,2].map(q=>{const id=gid(m,sl,q),it=ITEMS[id],c=cost(sl,q),L=craftLvl(m,q),ok=cl>=L&&have>=c;
+    return`<button class="cb${ok?'':' off'}${shc(id)}" data-craft="${id}">${itemImg(id,28)}<b>${QADJ(m)[q]}</b><small><span style="color:${have>=c?'inherit':'#ff7070'}">${c}×</span> · <span style="color:${cl>=L?'inherit':'#ff7070'}">${cl>=L?'':'🔒 '}Lv ${L}</span></small><small>${it.eq==='sword'?`⚔️+${it.dmg}`:`🛡️−${(it.def*100).toFixed(1)}%`}</small></button>`}).join('')+'</div>'}
   b.innerHTML=h+`<p>Higher quality needs more material <b>and</b> a higher Crafting level (+5 per quality step), but protects better and shines more. Red values are what you are missing – tap an item to see exactly what. Note: a rebirth resets your Crafting level too.</p>`}
  else if(panel==='skills'){const tot=Object.keys(SK).reduce((a,k)=>a+lvl(k),0);T.textContent=`Skills · Total ${tot}`;
   b.innerHTML=(S.cls==='mage'?`<p>🔮 Mana: <b>${maxMana()}</b> · Regen <b>${manaRegen().toFixed(1)}/s</b> · Basic attack costs ${BASICMANA}<br>🌧️ Mana Rain: radius <b>${rainR().toFixed(1)}</b> tiles, 3 hits at ×${rainMult().toFixed(2)} · 👿 Mana Demon: <b>${demonHp()}</b> HP${S.rb>=THIRDRB?`<br>🔱 Mana Blessing: <b>×${weiheMult()}</b> damage for 5 min (cooldown 6 min) · Max level <b>${capL()}</b>`:''}</p>`:S.cls==='archer'&&S.rb>=THIRDRB?`<p>🦅 Eagle Eye: <b>${Math.round(critChance()*100)}%</b> crit chance, crit damage ×${critX()} for 5 min (cooldown 6 min) · rises to 70% at Lv 200 · Max level <b>${capL()}</b></p>`:'')+`<p>${GLAD()?`❤️ Battle Regeneration: <b>${(gRegen()*100).toFixed(2)}%</b> max HP per second (≈${(maxHp()*gRegen()).toFixed(1)} HP/s, doubled out of combat)`:S.cls==='archer'?`💥 Sharp Eye: <b>${Math.round(arcCrit()*100)}%</b> crit chance for <b>×${critX()}</b> damage`:`⚡ Chain Lightning: every spell jumps to <b>${chainN()}</b> more enem${chainN()>1?'ies':'y'} for <b>${Math.round(chainK()*100)}%</b> damage`} · grows with every rebirth</p>`+(S.rb?`<p>⭐ Rebirths: <b>${S.rb}/${maxRb()}</b> · <b>+${S.rb}</b> damage per hit</p>`:'')+'<div class="sk">'+Object.keys(SK).map(k=>{const L=lvl(k),xp=S.xp[k],a=xpFor(L),n=xpFor(L+1),p=L>=capL()?100:(xp-a)/(n-a)*100;
@@ -6978,14 +7013,14 @@ function renderPanel0(){const b=$('pbody'),T=$('ptitle');if(farmPanel(T,b))retur
   <p>This resets <b>all skills to level 1</b>. You keep your coins, gear and bag.</p>
   <p><button class="btn big" data-rb ${ok?'':'disabled'}>${ok?'🌟 Be reborn':`${RQ-L} more ${SK.melee.n} levels needed`}</button></p>`}`;b.innerHTML+=charHTML()}
  else if(panel==='help'){T.textContent='Welcome to Emberfall';
-  b.innerHTML=`<p>🎵 <b>Music</b>: <button class="btn" data-mus>${MUS.on?'On':'Off'}</button> Volume <input type="range" id="musvol" min="0" max="100" value="${Math.round(MUS.vol*100)}" style="vertical-align:middle;width:140px"> <span id="musvl">${Math.round(MUS.vol*100)}%</span><br>🔊 <b>Sounds</b>: <button class="btn" data-sfx>${SFX.on?'On':'Off'}</button> Volume <input type="range" id="sfxvol" min="0" max="100" value="${Math.round(SFX.vol*100)}" style="vertical-align:middle;width:140px"> <span id="sfxvl">${Math.round(SFX.vol*100)}%</span><br><small>The music changes with the area, and bosses have their own battle theme. Tap 🎵 at the top (or press M) to switch it on or off.</small></p><p>🕹️ <b>Move</b> with the analog stick bottom-left (or WASD / arrow keys). Press the big <b>Attack</b> button bottom-right to fight the nearest enemy (or Enter) – your skills sit around it. <b>Tap</b> monsters, trees, rocks, fishing spots or people to fight, work or talk. Your hero walks there by himself and keeps going automatically.</p>
+  b.innerHTML=`<p>💾 <b>Savegame</b>: <button class="btn" data-svx="exp">⬇️ Export</button> <button class="btn" data-svx="imp">⬆️ Import</button><br><small>Export saves all three heroes to a file. Import loads such a file and replaces your current progress.</small></p><p>🎵 <b>Music</b>: <button class="btn" data-mus>${MUS.on?'On':'Off'}</button> Volume <input type="range" id="musvol" min="0" max="100" value="${Math.round(MUS.vol*100)}" style="vertical-align:middle;width:140px"> <span id="musvl">${Math.round(MUS.vol*100)}%</span><br>🔊 <b>Sounds</b>: <button class="btn" data-sfx>${SFX.on?'On':'Off'}</button> Volume <input type="range" id="sfxvol" min="0" max="100" value="${Math.round(SFX.vol*100)}" style="vertical-align:middle;width:140px"> <span id="sfxvl">${Math.round(SFX.vol*100)}%</span><br><small>The music changes with the area, and bosses have their own battle theme. Tap 🎵 at the top (or press M) to switch it on or off.</small></p><p>🕹️ <b>Move</b> with the analog stick bottom-left (or WASD / arrow keys). Press the big <b>Attack</b> button bottom-right to fight the nearest enemy (or Enter) – your skills sit around it. <b>Tap</b> monsters, trees, rocks, fishing spots or people to fight, work or talk. Your hero walks there by himself and keeps going automatically.</p>
   <p>The overworld has <b>9 biomes</b>. The farther from the village, the stronger the monsters and the more valuable the resources. Open 🗺️ <b>Map</b> for an overview.</p>
   <p>🪓 Trees → Oak (15) → Willow in the swamp (30) → Frost pine (45) → Ember tree in the volcano (60)</p>
   <p>⛏️ Copper → Iron (15) → Gold in the desert (30) → Mithril in the snow (45) → Obsidian (60)</p>
   <p>🎣 Shrimp → Trout (20) → Eels in the swamp (35) → Icefish (50) → Lava eel (65)</p>
   <p>Every biome has a <b>camp</b> with a merchant 🧙, campfire 🔥 and waystone 🗿. Once you have visited a waystone, you can travel there instantly from any other waystone. If you die, you wake up in the nearest camp.</p>
   <p>✨ <b>Rebirth:</b> At the altar in the village you are reborn and gain +1 damage per hit, up to ${MAXRB} times. The first needs Melee 30, after that the required level rises each time, up to 99. 🔮 Mage and 🏹 Archer get max level 200 after ${MAXRB} rebirths and can be reborn up to ${RB2} times (required level 102 to 199). This way you fight your way forward biome by biome. Currently required: ${SK.melee.n} <b>${rbReq()}</b>.</p>
-  <p>⚒️ <b>Crafting:</b> At the Smithy in Greenvale you make helmets, shoulders, armor, boots and swords from wood and ore, each in 3 qualities (e.g. Rusty → Fine → Polished). Every material looks different.</p>
+  <p>⚒️ <b>Crafting:</b> At the Smithy in Greenvale you make helmets, shoulders, armor, boots, swords and – as Gladiator – shields from wood and ore, each in 3 qualities (e.g. Rusty → Fine → Polished). Every material looks different.</p>
   <p>🌟 <b>Special gear:</b> Every monster type – bosses included – can very rarely drop its own legendary set: a weapon for your class (sword, bow or staff) plus helmet, shoulders, chest armor and boots. Very strong, full of glowing particles and extremely valuable at the merchant.</p>
   <p>👥 <b>Heroes:</b> Gladiator, Archer and Mage are all open from the start – switch at the altar.</p>${CLSROLE()}<p>🏹 <b>Archer:</b> fights from ${RANGE} tiles away and has his own gear (bow, hood, shoulder guard, vest, hunter boots). <b>Seeking Arrows</b> (Q): 3 arrows home in on up to 3 nearby monsters and always hit. <b>Piercing Shot</b> (F): charge for 2 seconds – you can keep walking – then one huge arrow.</p>
   <p>🔮 <b>Mage:</b> Every basic attack costs ${BASICMANA} mana; mana refills by itself, faster with a higher Magic level. <b>Mana Rain</b> (Q): mana rain on an area that grows up to level 100, 40% mana. <b>Mana Demon</b> (E): a totem lures all monsters within 10 tiles, bosses included; 10% mana, lasts 20 s. <b>Mana Blessing</b> (R, from ${THIRDRB} rebirths) also makes Mana Rain 50% bigger.</p>
@@ -7038,6 +7073,12 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='enter'&&!pane
 let DPRCAP=3;function resize(){DPR=Math.min(window.devicePixelRatio||1,DPRCAP);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';ZOOM=clamp(W/(TS*10),1.15,2.6)}
 addEventListener('resize',resize);resize();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+/* Spielstand exportieren / importieren (Hilfe-Fenster) */
+$('pbody').addEventListener('click',e=>{const el=e.target.closest('[data-svx]');if(!el)return;e.stopPropagation();
+ if(el.dataset.svx==='exp'){save();try{const t=localStorage.getItem('emberfall-v1')||'{}',a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download='Emberfall-Savegame.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);msg('💾 Savegame exported.','#ffd54a')}catch(er){msg('Export failed.','#ff9090')}return}
+ const f=document.createElement('input');f.type='file';f.accept='.json,application/json,text/plain';
+ f.onchange=()=>{const fl=f.files&&f.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{try{const t=String(r.result),d=JSON.parse(t);if(!d||typeof d!=='object'||!d.chars||typeof d.chars!=='object')throw 0;
+   if(!confirm('Load this savegame? Your current progress will be replaced.'))return;NOSAVE=true;localStorage.setItem('emberfall-v1',t);location.reload()}catch(er){msg('⚠️ That is not an Emberfall savegame.','#ff9090')}};r.readAsText(fl)};f.click()});
 /* ---------- Musik: wechselt je nach Gebiet, Bosskämpfe haben eigene Musik ---------- */
 const MUS={on:true,vol:.6,boss:false,started:false,T:{}};
 try{const m=JSON.parse(localStorage.getItem('emberfall-music')||'null');if(m){MUS.on=m.on!==false;MUS.vol=clamp(m.vol===undefined?.6:+m.vol,0,1)}}catch(e){}

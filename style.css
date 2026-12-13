@@ -119,3 +119,41 @@ img.px{image-rendering:pixelated;display:block}
 .row span.n{flex:1}
 h3{margin:14px 0 4px;color:var(--gold);font-size:16px}
 p{margin:6px 0;max-width:62ch;font-family:system-ui,sans-serif;font-size:15px}
+
+/* Ausrüstungs-Tasche: Figur links, 24 Felder rechts */
+#bar{gap:4px}#bar button{min-width:0;padding:4px 7px}
+.ewrap{display:flex;gap:10px;align-items:flex-start;max-width:560px}
+.edoll{position:relative;flex:0 0 44%;max-width:220px;aspect-ratio:10/18;background:radial-gradient(ellipse at 50% 45%,#3a2a1c,#1a120c 75%);border:2px solid #000;border-radius:10px}
+.dfig{position:absolute;inset:4% 8%;width:84%;height:92%}
+.es{position:absolute;width:26%;aspect-ratio:1;transform:translate(-50%,-50%);border:2px solid #000;border-radius:7px;background:rgba(26,18,12,.82);display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 0 #0008}
+.es small{font-size:9px;line-height:1.05;color:#b8a080;text-align:center;padding:1px}
+.es img{width:80%;height:80%}
+.es.sel{outline:3px solid #fff;outline-offset:1px}
+.egrid{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;align-content:start}
+.egrid .slot img{width:78%;height:78%}
+.estat{margin:10px 0 4px;font-size:14px}.estat b{color:var(--gold)}
+/* Glanz der Qualitätsstufen: 0 matt · 1 leichter Glanz · 2 Glanz + warmes Blinken */
+.g1,.g2{overflow:hidden}.cb.g1,.cb.g2,.ic.g1,.ic.g2{position:relative}
+.g1::after,.g2::after{content:'';position:absolute;inset:-25%;pointer-events:none;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.28) 50%,transparent 58%);transform:translateX(-130%);animation:qshine 5s ease-in-out infinite}
+.g2::after{background:linear-gradient(115deg,transparent 38%,rgba(255,246,210,.75) 50%,transparent 62%);animation-duration:2.8s}
+.g1 img{filter:drop-shadow(0 0 1.5px rgba(255,255,255,.5))}
+.g2{animation:qwarm 2.4s ease-in-out infinite}.g2 img{animation:qwarmi 2.4s ease-in-out infinite}
+@keyframes qshine{0%,55%{transform:translateX(-130%)}85%,100%{transform:translateX(130%)}}
+@keyframes qwarm{0%,100%{box-shadow:0 0 3px rgba(255,150,50,.35)}50%{box-shadow:0 0 12px rgba(255,160,60,.95),inset 0 0 9px rgba(255,170,70,.45)}}
+@keyframes qwarmi{0%,100%{filter:drop-shadow(0 0 1px rgba(255,170,60,.4))}50%{filter:drop-shadow(0 0 4px rgba(255,180,70,1)) brightness(1.12)}}
+
+/* Ausrüstungsfenster im Stil "Worn Equipment": Kreuz-Anordnung mit Verbindungsstreben */
+.ecross{position:relative;flex:0 0 46%;max-width:240px;aspect-ratio:3/4.3;border:3px solid #6e5532;border-radius:6px;
+ background:radial-gradient(ellipse at 50% 40%,#3a352e,#221f1b 80%);box-shadow:inset 0 0 0 2px #14110d,inset 0 0 18px #000a,0 0 0 2px #14110d}
+.ecross::before{content:'';position:absolute;inset:5px;pointer-events:none;
+ background:linear-gradient(#c9a35a,#c9a35a) 0 0/14px 2px,linear-gradient(#c9a35a,#c9a35a) 0 0/2px 14px,linear-gradient(#c9a35a,#c9a35a) 100% 0/14px 2px,linear-gradient(#c9a35a,#c9a35a) 100% 0/2px 14px,
+ linear-gradient(#c9a35a,#c9a35a) 0 100%/14px 2px,linear-gradient(#c9a35a,#c9a35a) 0 100%/2px 14px,linear-gradient(#c9a35a,#c9a35a) 100% 100%/14px 2px,linear-gradient(#c9a35a,#c9a35a) 100% 100%/2px 14px;background-repeat:no-repeat}
+.elink{position:absolute;height:7px;transform:translateY(-50%);background:linear-gradient(#5a5146,#3a342c 45%,#2a2520);border:1px solid #0e0c0a;box-shadow:0 0 0 1px #4a3a22}
+.elink.v{width:7px;height:auto;transform:translateX(-50%)}
+.ecross .es{width:27%;border:2px solid #0e0c0a;border-radius:3px;background:#1e1b17 linear-gradient(145deg,#2c2823,#17140f);box-shadow:inset 0 0 0 1px #4a4034,0 2px 4px #000c;flex-direction:column;gap:0}
+.ecross .es::before{content:'';position:absolute;inset:2px;pointer-events:none;z-index:1;
+ background:linear-gradient(#c9a35a,#c9a35a) 0 0/7px 2px,linear-gradient(#c9a35a,#c9a35a) 0 0/2px 7px,linear-gradient(#c9a35a,#c9a35a) 100% 0/7px 2px,linear-gradient(#c9a35a,#c9a35a) 100% 0/2px 7px,
+ linear-gradient(#c9a35a,#c9a35a) 0 100%/7px 2px,linear-gradient(#c9a35a,#c9a35a) 0 100%/2px 7px,linear-gradient(#c9a35a,#c9a35a) 100% 100%/7px 2px,linear-gradient(#c9a35a,#c9a35a) 100% 100%/2px 7px;background-repeat:no-repeat}
+.ecross .es .ee{font-size:20px;opacity:.28;filter:grayscale(1);line-height:1}
+.ecross .es small{font-size:8.5px;color:#9a8a6a;line-height:1;margin-top:1px}
+.ecross .es img{width:82%;height:82%}
