@@ -93,6 +93,21 @@
             "$uid": {
               ".write": "auth != null && auth.uid === $uid"
             }
+          },
+          "i": {
+            "$to": {
+              "$from": {
+                ".write": "auth != null && (auth.uid === $from || auth.uid === $to)"
+              }
+            }
+          },
+          "x": {
+            "$tid": {
+              ".write": "auth != null && !newData.exists()",
+              "$uid": {
+                ".write": "auth != null && auth.uid === $uid"
+              }
+            }
           }
         }
       }

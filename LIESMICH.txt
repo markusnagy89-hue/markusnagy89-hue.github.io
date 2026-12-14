@@ -51,12 +51,16 @@ Firebase einrichten (einmalig, ca. 15 Minuten, kostenlos)
    Diese Werte sind nicht geheim, sie dürfen öffentlich auf GitHub stehen. Geschützt wird alles über die Regeln.
 6. Fertig: Beim Start erscheint "Sign in with Google".
 
-Mehrspieler (Stufe 1 + 2)
--------------------------
+Mehrspieler (Stufe 1 bis 3)
+---------------------------
 - Alle angemeldeten Spieler sehen sich überall in der Welt, mit Name, Klasse, Level und Ausrüstung.
 - Chat über den 💬-Knopf: Nachrichten erscheinen als Sprechblase und im Chatfenster bei allen Spielern in der Nähe.
 - Gemeinsame Monster: Alle sehen dieselben Monster und können sie zusammen besiegen. Wer Schaden gemacht hat,
   bekommt seinen Anteil XP und würfelt seine eigene Beute.
+- Gruppen: Einen anderen Helden antippen -> "Invite to group" (bis 4 Helden). Wer in der Nähe ist,
+  bekommt die halbe XP, wenn ein Gruppenmitglied ein Monster besiegt.
+- Handel: Einen anderen Helden antippen -> "Trade". Beide legen Gegenstände und Münzen hinein,
+  drücken "Ready" und dann "Confirm".
 - Wichtig: Nach diesem Update die Regeln aus firebase-regeln.json NEU in Firebase einfügen und veröffentlichen
   (der Abschnitt "mp" hat sich geändert).
 - Kostenloser Tarif: bis 100 gleichzeitige Verbindungen und 10 GB Download pro Monat. Für einige Dutzend

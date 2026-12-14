@@ -926,6 +926,7 @@ function targetAdj(){const t=P.target;if(!t)return false;if(t.kind==='mon')retur
 cv.addEventListener('pointerdown',e=>{e.preventDefault();const s=TS*ZOOM;
  const wx=(e.clientX-W/2)/s+camX,wy=(e.clientY-H/2)/s+camY,tx=Math.floor(wx),ty=Math.floor(wy);
  if(!inb(tx,ty))return;
+ {const o=MP.room&&[...MP.peers.values()].find(o=>Math.abs(o.px+.5-wx)<.7&&Math.abs(o.py+.2-wy)<1.1);if(o&&!P.placeF){MPX.sel=o.id;openPanel('player');return}}
  if(P.placeF){const k=P.placeF,d=FURN[k],R_=HOUSEI;if(REG(tx,ty)?.id==='house'){if(d.floor?(tx>R_.x0&&tx<R_.x1-2&&ty>=R_.y0+2&&ty<R_.y1-1&&!rugAt(tx,ty)&&!rugAt(tx+1,ty)):([0,1].every(dy=>dy>=furnH(d)||[0,1].every(dx=>dx>=d.w||freeFloor(tx+dx,ty+dy)&&!(P.x===tx+dx&&P.y===ty+dy))))){S.farm.furn.push({k,x:tx-R_.x0,y:ty-R_.y0});P.placeF=null;farmApply();sfx('pick');msg(`${d.e} ${d.n} placed!`,'#ffe08a');emit(tx*TS+16+(d.w>1?16:0),ty*TS+20,14,{c:['#ffe08a','#ffffff'],g:-30,sp:50,s:2,life:.7});save()}else msg('That spot is not free – try another one.','#ff9090')}else{P.placeF=null;msg('Placing cancelled.')}return}
  {const R_=REG(tx,ty);if(R_&&R_.id==='barn'){const e=ANI.find(e=>Math.abs(e.px+.5-wx)<(e.a.k==='cow'?.9:.6)&&Math.abs(e.py+.3-wy)<.8);if(e){e.hold=4;P.target={kind:'ani',e,x:e.x,y:e.y};goTo((x,y)=>Math.max(Math.abs(x-e.x),Math.abs(y-e.y))<=1&&!(x===e.x&&y===e.y));marker={x:e.x,y:e.y,t:0,c:'#ffe14a'};return}}
   if(R_&&R_.id==='farm'&&tile[ty][tx]===WA){P.target={kind:'water',x:tx,y:ty};goTo((x,y)=>nearWater(x,y));marker={x:tx,y:ty,t:0,c:'#80d0ff'};return}
@@ -964,7 +965,7 @@ function strike(m,mult=1,sure=false){if(m.dead)return;if(m.wb&&!wbVuln()){wbImmu
   if(m.t==='leprechaun'){const g=ri(8,25);S.coins+=g;floatT(m.px+.5,m.py-.7,`+${g} 🪙`,'#ffd54a');emit(cx,cy,10,{c:['#ffd030','#fff4b0','#c89010'],sp:120,up:140,s:2.5})}
   m.xpd=(m.xpd||0)+real;addXp('mm',real*2,true);
   sfx(sure?'skillHit':S.cls==='archer'?'arrowHit':S.cls==='mage'?'boltHit':'swordHit');
-  if(m.wb){WB.atkN=(WB.atkN||0)+1;wbHit(m,real)}else if(m.rc)mpmHit(m,real);else if(m.hp<=0)kill(m)}
+  if(m.wb){WB.atkN=(WB.atkN||0)+1;wbHit(m,real)}else if(m.rc)mpmHit(m,real);else{m.me1=m.l|0;if(m.hp<=0)kill(m)}}
  else{splats.push({x:m.px+.5,y:m.py+.3,v:0,c:'#1e5bb8',t:0});emit(cx,cy,3,{c:['#ddd'],sp:50,s:1.5});sfx(S.cls==='archer'?'arrowMiss':S.cls==='mage'?'boltMiss':'swordMiss')}}
 /* Pfeile fliegen als Geschosse und lenken zum Ziel */
 const arrows=[];
@@ -5697,12 +5698,12 @@ const mpS=(v,n)=>String(v==null?'':v).slice(0,n);
 const mpNum=(v,a,b)=>{v=+v;return isFinite(v)?Math.max(a,Math.min(b,v)):a};
 async function mpInit(){try{if(MP.room)return;let r=null;if(CS.ready&&CS.user&&WB.url)r=mpFb();else{if(!window.claude||!claude.use)return;r=await claude.use('room')}if(!r)return;MP.room=r;
  r.onPeers(list=>{MP.peers.clear();for(const p of list||[]){if(!p||p.self||p.you||p.isSelf)continue;const s=p.state||p.presence||p.data;if(!s||typeof s!=='object')continue;const id=mpS(p.id||p.peerId||p.clientId||s.id,60);
-  const o={id,n:mpS(s.n,16)||'Hero',x:mpNum(s.x,0,MW),y:mpNum(s.y,0,MH),c:['knight','archer','mage'].includes(s.c)?s.c:'knight',lv:Math.round(mpNum(s.lv,1,999)),rb:Math.round(mpNum(s.rb,0,999)),f:s.f<0?-1:1,w:!!s.w,m:mpS(s.m,80),mt:mpNum(s.mt,0,1e13),guest:!!p.guest,e:s.e&&typeof s.e==='object'?s.e:null};
+  const o={id,n:mpS(s.n,16)||'Hero',x:mpNum(s.x,0,MW),y:mpNum(s.y,0,MH),c:['knight','archer','mage'].includes(s.c)?s.c:'knight',lv:Math.round(mpNum(s.lv,1,999)),rb:Math.round(mpNum(s.rb,0,999)),f:s.f<0?-1:1,w:!!s.w,m:mpS(s.m,80),mt:mpNum(s.mt,0,1e13),guest:!!p.guest,gp:mpS(s.gp,40),hp:mpNum(s.hp,0,1e6),mx:mpNum(s.mx,0,1e6),e:s.e&&typeof s.e==='object'?s.e:null};
   const old=MP.peersOld&&MP.peersOld.get(id);o.px=old?old.px:o.x;o.py=old?old.py:o.y;o.walk=old?old.walk:0;
   if(o.m&&(!old||old.mt!==o.mt)&&Date.now()-o.mt<60000)mpLog(o.n,o.m);MP.peers.set(id,o)}MP.peersOld=new Map(MP.peers);mpHud()});
  mpHud();mpPush(true)}catch(e){MP.room=null}}
 function mpPush(force){if(!MP.room)return;const now=Date.now();if(!force&&now-MP.last<400)return;
- const st={n:mpName(),x:Math.round(P.px*10)/10,y:Math.round(P.py*10)/10,c:S.cls,lv:combatLv(),rb:S.rb|0,f:P.face<0?-1:1,w:P.walk>0?1:0,hp:Math.max(0,Math.round(S.hp)),m:MP.msg,mt:MP.mt,e:{w:S.eq.sword||'',h:S.eq.helm||'',s:S.eq.shoulders||'',c:S.eq.chest||'',l:S.eq.legs||'',b:S.eq.boots||'',d:S.cls==='knight'?S.eq.shield||'':''}};
+ const st={n:mpName(),x:Math.round(P.px*10)/10,y:Math.round(P.py*10)/10,c:S.cls,lv:combatLv(),rb:S.rb|0,f:P.face<0?-1:1,w:P.walk>0?1:0,hp:Math.max(0,Math.round(S.hp)),mx:maxHp(),gp:MPX.grp?MPX.grp.id:'',m:MP.msg,mt:MP.mt,e:{w:S.eq.sword||'',h:S.eq.helm||'',s:S.eq.shoulders||'',c:S.eq.chest||'',l:S.eq.legs||'',b:S.eq.boots||'',d:S.cls==='knight'?S.eq.shield||'':''}};
  const k=JSON.stringify(st);if(k===MP.sent&&!force&&now-MP.last<8000)return;MP.sent=k;MP.last=now;try{MP.room.presence(st)}catch(e){}}
 function mpLog(n,m){MP.log.push({n,m,t:Date.now()});if(MP.log.length>30)MP.log.shift();mpChatRender()}
 function mpUpdate(dt){if(!MP.room)return;mpPush(false);for(const o of MP.peers.values()){const dx=o.x-o.px,dy=o.y-o.py,d=Math.hypot(dx,dy);if(d>8){o.px=o.x;o.py=o.y}else if(d>.01){const s=Math.min(d,dt*6);o.px+=dx/d*s;o.py+=dy/d*s;o.walk+=dt}else o.walk=0}}
@@ -6970,7 +6971,7 @@ function hud(){const m=maxHp();S.hp=Math.min(S.hp,m);$('hpfill').style.width=(Ma
  if(S.cls==='archer'){const t=`Seeking Arrows ×${skMult()}`,sm=$('skill').querySelector('small');if(sm&&sm.textContent!==t)sm.textContent=t}}
 let panel=null,dropMode=false,rbArm=false;
 let PANRESET=false;let PANRESET_M=false;function openPanel(p){PANRESET=true;PANRESET_M=true;panel=p;invSel=-1;document.body.classList.add('pnl');dropMode=false;rbArm=false;renderPanel();$('panel').classList.remove('hidden')}
-function closePanel(){panel=null;craftMat='log';invSel=-1;document.body.classList.remove('pnl');$('panel').classList.add('hidden')}
+function closePanel(){if(panel==='trade'&&MPX.tr&&!MPX.tr.done)mpxTradeCancel(true);panel=null;craftMat='log';invSel=-1;document.body.classList.remove('pnl');$('panel').classList.add('hidden')}
 $('pclose').onclick=closePanel;
 $('dodge').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();dodge()});
 document.querySelectorAll('#bar button').forEach(b=>b.onclick=()=>panel===b.dataset.p?closePanel():openPanel(b.dataset.p));
@@ -6978,7 +6979,7 @@ const ic=k=>{const r=rarOf(k);return`<span class="ic" style="background:${ITEMS[
 let craftMat='log';
 const charHTML=()=>`<h3>👥 Characters</h3><p>`+['knight','archer','mage'].map(c=>`<button class="btn" data-char="${c}" ${S.cls===c?'disabled':''}>${CLSN[c]}</button>`).join(' ')+`</p><p>Each character has their own levels, bag, coins, gear and rebirths.</p>`+CLSROLE();
 function renderPanel(){const pe=$('panel'),st=pe?pe.scrollTop:0,ch=document.querySelector('#pbody .chips'),cs=ch?ch.scrollLeft:0,keep=!PANRESET;PANRESET=false;renderPanel0();if(pe)pe.scrollTop=keep?st:0;const ch2=document.querySelector('#pbody .chips');if(ch2&&keep)ch2.scrollLeft=cs}
-function renderPanel0(){const b=$('pbody'),T=$('ptitle');if(farmPanel(T,b))return;
+function renderPanel0(){const b=$('pbody'),T=$('ptitle');if(farmPanel(T,b))return;if(mpxPanel(T,b))return;
  if(panel==='pick'){T.textContent='⚔️ Choose your hero';b.innerHTML=`<p>All three heroes are open from the start. Each has his own levels, bag and rebirths – you can switch any time at the altar in the village.</p>`+
   [['knight','🏛️','Gladiator','The tank: +60% health, −30% damage taken and constant health regeneration – but −15% damage and only close combat. Skills: 🌀 Whirlwind, ⚔️ Execute · at 100 rebirths 🔥 Arena Frenzy.'],
    ['archer','🏹','Archer','The boss hunter: critical hits, +20% damage against bosses, +10% accuracy, hard to hit by up to 3 enemies – but normal health and +25% damage taken in big crowds. Skills: 🏹 Seeking Arrows, 🎯 Piercing Shot · at 100 rebirths 🦅 Eagle Eye.'],
@@ -7046,7 +7047,7 @@ function renderPanel0(){const b=$('pbody'),T=$('ptitle');if(farmPanel(T,b))retur
   <p><button class="btn big" data-rb ${ok?'':'disabled'}>${ok?'🌟 Be reborn':`${RQ-L} more ${SK.melee.n} levels needed`}</button></p>`}`;b.innerHTML+=charHTML()}
  else if(panel==='help'){T.textContent='Welcome to Emberfall';
   b.innerHTML=`<p>👤 <b>Account</b>: ${csWho()} ${CS.guest?'':'<button class="btn" data-signout>Sign out</button>'}<br><small>${CS.guest?'The server is not set up – nothing is saved.':'Your heroes are saved on the Emberfall server and follow your Google account to every device.'}</small></p><p>🎵 <b>Music</b>: <button class="btn" data-mus>${MUS.on?'On':'Off'}</button> Volume <input type="range" id="musvol" min="0" max="100" value="${Math.round(MUS.vol*100)}" style="vertical-align:middle;width:140px"> <span id="musvl">${Math.round(MUS.vol*100)}%</span><br>🔊 <b>Sounds</b>: <button class="btn" data-sfx>${SFX.on?'On':'Off'}</button> Volume <input type="range" id="sfxvol" min="0" max="100" value="${Math.round(SFX.vol*100)}" style="vertical-align:middle;width:140px"> <span id="sfxvl">${Math.round(SFX.vol*100)}%</span><br><small>The music changes with the area, and bosses have their own battle theme. Tap 🎵 at the top (or press M) to switch it on or off.</small></p><p>🕹️ <b>Move</b> with the analog stick bottom-left (or WASD / arrow keys). Press the big <b>Attack</b> button bottom-right to fight the nearest enemy (or Enter) – your skills sit around it. <b>Tap</b> monsters, trees, rocks, fishing spots or people to fight, work or talk. Your hero walks there by himself and keeps going automatically.</p>
-  <p>👥 <b>Multiplayer</b>: every signed-in hero sees the others everywhere in the world. Tap 💬 to chat with the players around you and to change your name. Monsters are shared: everyone sees the same monsters, you can fight them together, and every hero who dealt damage gets XP for their share and their own loot roll.</p>
+  <p>👥 <b>Multiplayer</b>: every signed-in hero sees the others everywhere in the world. Tap 💬 to chat with the players around you and to change your name. Tap another hero to invite them to your group (up to 4 – members near each other share XP) or to trade items and coins safely: both press Ready, then both Confirm. Monsters are shared: everyone sees the same monsters, you can fight them together, and every hero who dealt damage gets XP for their share and their own loot roll.</p>
   <p>⚔️ <b>World boss – Morgrath the Dread Knight</b> (⚔️ on the map, Tyrant Badlands): an online raid boss. His 🛡️ Shadow Shield only breaks while a 🏛️ Gladiator, a 🔮 Mage and an 🏹 Archer fight him together. He always attacks the Gladiator – only a Gladiator at max level (300 Melee and 300 Hitpoints) can tank him, and only with plenty of food. Mages and Archers are crushed in a few hits, so stay out of the red zone around the tank. Muscle Memory at level 150 is enough for the damage. Enrages after 12 minutes, returns 1 hour after his defeat and drops the ⚡ Dread Knight set: lightning runs along the weapon, and the full armour surrounds you with lightning and a turning rune circle.</p>
   <p>The overworld has <b>9 biomes</b>. The farther from the village, the stronger the monsters and the more valuable the resources. Open 🗺️ <b>Map</b> for an overview.</p>
   <p>🪓 Trees → Oak (15) → Willow in the swamp (30) → Frost pine (45) → Ember tree in the volcano (60)</p>
@@ -7378,13 +7379,15 @@ function csUI(txt,btns){if(!CS.el){const e=document.createElement('div');e.id='l
  CS.el.innerHTML=`<div style="max-width:360px"><div style="font:bold 34px system-ui;color:#ffd54a;margin-bottom:8px">Emberfall</div><p style="line-height:1.5">${txt}</p><div id="lgb"></div></div>`;const b=CS.el.querySelector('#lgb');
  for(const[t,f]of btns||[]){const x=document.createElement('button');x.textContent=t;x.style.cssText='display:block;width:100%;margin:10px 0;padding:14px;font:bold 17px system-ui;border-radius:12px;border:2px solid #ffd54a;background:#4a2a12;color:#fff;cursor:pointer';x.onclick=f;b.appendChild(x)}}
 async function csSignedIn(u){CS.user=u;csUI('Loading your heroes from the server …');try{const d=await csLoad();csStart(d)}catch(e){csUI('The server could not be reached. Check your internet connection.',[['Try again',()=>csSignedIn(u)]])}}
-function csLogin(){const fa=window.firebase&&firebase.auth;if(!fa)return;const p=new firebase.auth.GoogleAuthProvider();firebase.auth().signInWithPopup(p).catch(e=>{if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'))firebase.auth().signInWithRedirect(p);else csUI('Sign-in failed ('+(e&&e.code||'error')+'). Please try again.',[['🔑 Sign in with Google',csLogin]])})}
+function csLogin(){const fa=window.firebase&&firebase.auth;if(!fa)return;const p=new firebase.auth.GoogleAuthProvider();firebase.auth().signInWithPopup(p).catch(e=>{if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'))firebase.auth().signInWithRedirect(p);else csUI('Sign-in failed ('+(e&&e.code||'error')+'). Please try again.'+(csFramed()?' On itch.io it often helps to open the game in its own window.':''),csBtns())})}
+const csFramed=()=>{try{return window.self!==window.top}catch(e){return true}};
+const csBtns=()=>[['🔑 Sign in with Google',csLogin],...(csFramed()?[['↗️ Open game in its own window',()=>window.open(location.href,'_blank')]]:[])];
 function csSignOut(){if(!CS.user)return location.reload();NOSAVE=true;csSave();CS.pend=null;try{firebase.auth().signOut().then(()=>location.reload())}catch(e){location.reload()}}
 function csBoot(){try{localStorage.removeItem('emberfall-v1')}catch(e){}/* alte Geräte-Spielstände gibt es nicht mehr */
  if(window.EF_TESTUSER){csSignedIn(window.EF_TESTUSER);return}
  const c=csCfg();if(!c||!window.firebase){csUI(c?'The login service could not be loaded. Check your internet connection.':'The Emberfall server is not set up yet, so progress cannot be saved.',c?[['Try again',()=>location.reload()]]:[['▶️ Play without saving',()=>{CS.guest=true;csStart(null)}]]);return}
  try{if(!firebase.apps.length)firebase.initializeApp({apiKey:c.apiKey,authDomain:c.authDomain,databaseURL:WB.url,projectId:c.projectId,appId:c.appId})}catch(e){}
- csUI('Connecting …');let first=true;firebase.auth().onAuthStateChanged(u=>{if(u){if(!CS.user)csSignedIn(u)}else if(first)csUI('Sign in to play. Your heroes are saved on the server and follow your Google account to every device.',[['🔑 Sign in with Google',csLogin]]);first=false})}
+ csUI('Connecting …');let first=true;firebase.auth().onAuthStateChanged(u=>{if(u){if(!CS.user)csSignedIn(u)}else if(first)csUI('Sign in to play. Your heroes are saved on the server and follow your Google account to every device.',csBtns());first=false})}
 setInterval(()=>{if(CS.ready&&!CS.guest){if(CS.pend)csFlush(false);if(CS.user)csToken()}},5000);
 addEventListener('pagehide',()=>{if(CS.ready&&!CS.guest){CS.pend=csObj();csFlush(true,true)}});
 /* ==MPFB== Mehrspieler überall über Firebase (REST + Server-Sent Events).
@@ -7434,7 +7437,8 @@ function mpmRemoteAct(m,d){const s=mpPeerPos(m.tg);if(!s||!(s.hp>0)||Math.abs(s.
 function mpmStep(m,tx,ty,rng){if(MPS.occT!==tickN){MPS.occT=tickN;MPS.occ=new Set();for(const o of mons)if(!o.dead)MPS.occ.add(o.y*MW+o.x)}const ok=(x,y)=>walkable(x,y)&&!MPS.occ.has(y*MW+x)&&!(x===P.x&&y===P.y),goal=(x,y)=>{const c=Math.max(Math.abs(x-tx),Math.abs(y-ty));return c<=rng&&c>0};
  const st=m.y*MW+m.x,prev=new Map([[st,-1]]),q=[st];let qi=0;while(qi<q.length&&q.length<700){const c=q[qi++],cx=c%MW,cy=(c/MW)|0;
   for(const[dx,dy]of DIRS){const nx=cx+dx,ny=cy+dy,n=ny*MW+nx;if(prev.has(n)||!ok(nx,ny))continue;prev.set(n,c);if(goal(nx,ny)){let k=n;while(prev.get(k)!==st)k=prev.get(k);return[k%MW,(k/MW)|0]}q.push(n)}}return null}
-function mpmState(m){return{x:m.x,y:m.y,h:Math.max(0,Math.round(m.hp)),d:m.dead?1:0,l:m.l|0,f:m.face<0?-1:1,g:m.dead?'':(m.tg||(m.aggro?MPS.id:'')),a:m.a|0}}
+function mpmState(m){return{x:m.x,y:m.y,h:Math.max(0,Math.round(m.hp)),d:m.dead?1:0,l:m.l|0,f:m.face<0?-1:1,g:m.dead?'':(m.tg||(m.aggro?MPS.id:'')),a:m.a|0,k:m.dead?mpmWho(m):''}}
+function mpmWho(m){const l=m.l|0,L=new Set();for(const key in (m.rh||{})){const[u,ll]=key.split(':');if(+ll===l&&m.rh[key]>0)L.add(u)}if(m.me1===l)L.add(MPS.id);return[...L].join(',')}
 /* jeden Spieltakt: Zustände übernehmen bzw. verschicken */
 function mpmTick(){if(!mpmOn())return;const me=MPS.id,own=new Map(),now=Date.now();
  for(const k of MPS.cells.keys())own.set(k,mpOwner(k));
@@ -7443,7 +7447,7 @@ function mpmTick(){if(!mpmOn())return;const me=MPS.id,own=new Map(),now=Date.now
   if(m.rc&&!rc){if(m.dead&&m.ra===Infinity)m.ra=performance.now()+15000}m.rc=rc;
   if(rc){const st=C.d.m[m.mid];if(!st)continue;const d=MON[m.t];
    if((st.l|0)!==(m.l|0)){m.l=st.l|0;m.xpd=0;m.hd=0;if(!st.d){Object.assign(m,{dead:false,hp:st.h,x:st.x,y:st.y,px:st.x,py:st.y,act:0,hurt:0})}}
-   if(st.d){if(!m.dead){if((m.xpd||0)>0)kill(m);else mpmQuietDead(m);m.ra=Infinity;m.tg=null}continue}
+   if(st.d){if(!m.dead){if((m.xpd||0)>0)kill(m);else{mpmQuietDead(m);mpxShare(m,String(st.k||'').split(','))}m.ra=Infinity;m.tg=null}continue}
    if(m.dead){Object.assign(m,{dead:false,x:st.x,y:st.y,px:st.x,py:st.y})}
    m.x=st.x;m.y=st.y;m.face=st.f||m.face;if(st.h!==m.lsh){m.lsh=st.h;m.hp=Math.max(1,st.h)}m.aggro=!!st.g;m.tg=st.g||null;
    if((st.a|0)!==(m.ra2|0)){const first=m.ra2===undefined;m.ra2=st.a|0;if(!first){m.act=.4;if(st.g===me&&S.hp>0&&Math.max(Math.abs(m.x-P.x),Math.abs(m.y-P.y))<=(d.range||1)+1)later(.17,()=>{if(!m.dead)monStrikeP(d,m)})}}
@@ -7452,7 +7456,7 @@ function mpmTick(){if(!mpmOn())return;const me=MPS.id,own=new Map(),now=Date.now
   const others=mpOthers(m.hc);if(!others.length)continue;
   for(const o of others){const h=C.d.h[o.id];if(!h)continue;const e=h[m.mid];if(!e||(e.l|0)!==(m.l|0))continue;m.rh=m.rh||{};const key=o.id+':'+(m.l|0),old=m.rh[key]||0;
    if(e.d>old&&!m.dead){const v=e.d-old;m.rh[key]=e.d;m.hp-=v;m.flash=.1;splats.push({x:m.px+.5,y:m.py+.1,v:Math.round(v),c:o.c==='mage'?'#1aa0b8':o.c==='archer'?'#d89a10':'#a02870',t:0});
-    if(!m.tg&&!(m.aggro&&P.target&&P.target.m===m))m.tg=o.id;if(m.hp<=0){if((m.xpd||0)>0)kill(m);else mpmQuietDead(m)}}}
+    if(!m.tg&&!(m.aggro&&P.target&&P.target.m===m))m.tg=o.id;if(m.hp<=0){if((m.xpd||0)>0)kill(m);else{const k=mpmWho(m).split(',');mpmQuietDead(m);mpxShare(m,k)}}}}
   if(!m.dead&&!m.tg&&!m.aggro&&MON[m.t].aggr){for(const o of others){if(o.hp>0&&Math.abs(o.x-m.x)+Math.abs(o.y-m.y)<=4){m.tg=o.id;break}}}
   const st=mpmState(m),js=JSON.stringify(st);if(MPS.sentM.get(m.mid)!==js){MPS.sentM.set(m.mid,js);if(!out.has(m.hc))out.set(m.hc,{});out.get(m.hc)[m.mid]=st}}
  for(const[k,o]of out)fetch(mpU(`/mp/c/${k}/m`),{method:'PATCH',body:JSON.stringify(o)}).catch(()=>{});
@@ -7461,6 +7465,81 @@ function mpmTick(){if(!mpmOn())return;const me=MPS.id,own=new Map(),now=Date.now
   for(const[k,o]of by)fetch(mpU(`/mp/c/${k}/h/${MPS.id}`),{method:'PATCH',body:JSON.stringify(o)}).catch(()=>{})}
  /* neuer Spieler im Feld: kompletten Zustand erneut senden */
  for(const k of MPS.cells.keys()){const ids=mpOthers(k).map(o=>o.id).sort().join(',');if(MPS.known.get(k)!==ids){MPS.known.set(k,ids);if(own.get(k)===me)for(const m of mons)if(m.hc===k)MPS.sentM.delete(m.mid)}}}
+/* ==MPX== Gruppen und Handel zwischen Spielern in der Nähe.
+   Einladungen: /mp/c/<Feld>/i/<Empfänger>/<Absender>. Handel: /mp/c/<Feld>/x/<Handels-ID>/<Spieler> (jeder schreibt nur sein Angebot). */
+const MPX={sel:null,grp:null,inv:null,seenInv:new Set(),tr:null,last:0,el:null};
+function mpxCellWith(id){for(const C of MPS.cells.values()){const s=C.d.p[id];if(s&&s.t>wbNow()-MPFRESH)return C}return null}
+function mpxPeer(id){return MP.peers.get(id)||null}
+function mpxMembers(){if(!MPX.grp)return[];const L=[];for(const o of MP.peers.values())if(o.gp===MPX.grp.id)L.push(o);return L}
+const mpxW=(p,v,m='PUT')=>fetch(mpU(p),{method:m,body:v===undefined?undefined:JSON.stringify(v)}).catch(()=>{});
+/* ---------- Einladen ---------- */
+function mpxInvite(id,k){const C=mpxCellWith(id),o=mpxPeer(id);if(!C||!o){msg('That player is too far away.','#ff9090');return}
+ if(k==='g'){if(MPX.grp&&MPX.grp.leader!==MPS.id){msg('Only the group leader can invite.','#ff9090');return}if(mpxMembers().length>=3){msg('A group has at most 4 heroes.','#ff9090');return}if(!MPX.grp){MPX.grp={id:'g'+MPS.id.slice(0,8)+Date.now().toString(36),leader:MPS.id};mpPush(true)}}
+ const body={n:mpName(),k,t:{'.sv':'timestamp'}};if(k==='g')body.g=MPX.grp.id;if(k==='t'){body.x='x'+Date.now().toString(36)+Math.floor(Math.random()*1e4);MPX.pendT={id:body.x,with:id,cell:C.k,t:Date.now()}}
+ mpxW(`/mp/c/${C.k}/i/${id}/${MPS.id}`,body);msg(k==='g'?`👥 Group invite sent to ${o.n}.`:`🤝 Trade request sent to ${o.n}.`,'#ffe08a');closePanel()}
+function mpxCheckInv(){if(!mpmOn())return;const now=wbNow();for(const C of MPS.cells.values()){const box=C.d.i&&C.d.i[MPS.id];if(!box)continue;
+  for(const from in box){const v=box[from],key=C.k+'/'+from+'/'+v.t;if(!v||!(v.t>now-60000)||MPX.seenInv.has(key))continue;MPX.seenInv.add(key);
+   if(v.k==='t'&&MPX.pendT&&MPX.pendT.with===from&&from>MPS.id){/* beide gleichzeitig: der mit der kleineren ID gewinnt */}
+   MPX.inv={from,n:mpS(v.n,16),k:v.k,g:v.g,x:v.x,cell:C.k};if(!panel)openPanel('mpinv');else msg(`${v.k==='g'?'👥':'🤝'} ${mpS(v.n,16)} invites you to ${v.k==='g'?'a group':'trade'} – open 💬 or close this window to answer.`,'#ffe08a')}}
+ /* Partner hat die Handelsanfrage angenommen? */
+ if(MPX.pendT&&!MPX.tr){const C=MPS.cells.get(MPX.pendT.cell),x=C&&C.d.x&&C.d.x[MPX.pendT.id];if(x&&x[MPX.pendT.with])mpxTradeOpen(MPX.pendT.id,MPX.pendT.with,MPX.pendT.cell);else if(Date.now()-MPX.pendT.t>60000)MPX.pendT=null}}
+function mpxAnswer(ok){const v=MPX.inv;MPX.inv=null;if(!v){closePanel();return}const C=MPS.cells.get(v.cell);mpxW(`/mp/c/${v.cell}/i/${MPS.id}/${v.from}`,undefined,'DELETE');closePanel();if(!ok)return;
+ if(v.k==='g'){MPX.grp={id:mpS(v.g,40),leader:v.from};mpPush(true);msg(`👥 You joined ${v.n}'s group!`,'#8fe08a')}
+ else if(v.k==='t'&&v.x){mpxTradeOpen(mpS(v.x,30),v.from,v.cell)}}
+function mpxLeave(){if(!MPX.grp)return;MPX.grp=null;mpPush(true);msg('👥 You left the group.');closePanel()}
+/* Gruppen-Anteil: wer in der Nähe ist und nicht selbst getroffen hat, bekommt die Hälfte der XP, wenn ein Gruppenmitglied mitgekämpft hat */
+function mpxShare(m,k){if(!MPX.grp||!k||(m.xpd||0)>0)return;const mem=mpxMembers().filter(o=>k.includes(o.id)&&Math.abs(o.x-P.x)+Math.abs(o.y-P.y)<=20);if(!mem.length)return;
+ const d=MON[m.t],xd=Math.round(d.hp*.5/(mpxMembers().length+1));addXp('melee',xd*4);addXp('hp',xd*1.4,true);floatT(m.px+.5,m.py-.6,'👥 group XP','#8fe08a')}
+/* ---------- Handel ---------- */
+function mpxTradeOpen(id,with_,cell){MPX.pendT=null;MPX.tr={id,with:with_,cell,it:[],c:0,r:0,ok:0,h:'',done:false,opened:Date.now()};mpxTradeW();openPanel('trade')}
+function mpxTradeW(){const T=MPX.tr;if(!T)return;mpxW(`/mp/c/${T.cell}/x/${T.id}/${MPS.id}`,{it:T.it,c:T.c,r:T.r,ok:T.ok,h:T.h,t:{'.sv':'timestamp'}})}
+function mpxOther(){const T=MPX.tr;if(!T)return null;const C=MPS.cells.get(T.cell),x=C&&C.d.x&&C.d.x[T.id];return x?x[T.with]||null:null}
+const mpxHash=(a,b)=>{const A=[MPS.id,a.it||[],a.c|0],B=[MPX.tr?MPX.tr.with:'',b.it||[],b.c|0];return JSON.stringify(A[0]<B[0]?[A,B]:[B,A])};
+function mpxTradeCancel(silent){const T=MPX.tr;if(!T)return;mpxW(`/mp/c/${T.cell}/x/${T.id}/${MPS.id}`,{cancel:1,t:{'.sv':'timestamp'}});MPX.tr=null;if(panel==='trade')closePanel();if(!silent)msg('🤝 Trade cancelled.')}
+function mpxHave(list){const inv=[...S.inv];for(const k of list){const i=inv.indexOf(k);if(i<0)return false;inv.splice(i,1)}return true}
+function mpxFits(add,rem){const inv=[...S.inv];for(const k of rem){const i=inv.indexOf(k);if(i>=0)inv.splice(i,1)}inv.push(...add);const g=inv.filter(k=>ITEMS[k]&&ITEMS[k].eq).length;return invSlots(inv)<=INV&&g<=EINV}
+function mpxTradeTick(){const T=MPX.tr;if(!T||T.done)return;const o=mpxOther();
+ if(o&&o.cancel){MPX.tr=null;if(panel==='trade')closePanel();msg('🤝 The other player cancelled the trade.','#ff9090');return}
+ if(!mpxPeer(T.with)&&Date.now()-T.opened>8000){mpxTradeCancel(true);msg('🤝 Trade cancelled – the other player left.','#ff9090');return}
+ if(!o){if(panel==='trade'&&tickN%2===0)renderPanel();return}
+ const oit=(Array.isArray(o.it)?o.it:Object.values(o.it||{})).filter(k=>typeof k==='string'&&ITEMS[k]).slice(0,20),oc=Math.max(0,Math.floor(+o.c||0));T.oit=oit;T.oc=oc;
+ const key=JSON.stringify([oit,oc]);if(T.ok_seen!==key){if(T.ok_seen!==undefined&&(T.r||T.ok)){T.r=0;T.ok=0;T.h='';mpxTradeW()}T.ok_seen=key}
+ if(T.ok&&o.ok&&o.h===T.h&&T.h===mpxHash({it:T.it,c:T.c},{it:oit,c:oc})){
+  if(!mpxHave(T.it)||S.coins<T.c||!mpxFits(oit,T.it)){mpxTradeCancel(true);msg('🤝 Trade failed – items or coins are missing or your bag is full.','#ff9090');return}
+  for(const k of T.it)S.inv.splice(S.inv.indexOf(k),1);S.coins-=T.c;S.inv.push(...oit);S.coins+=oc;T.done=true;sfx('pick');
+  msg(`🤝 Trade done! You got ${oit.length?oit.map(k=>ITEMS[k].n).join(', '):'no items'}${oc?` and ${oc} coins`:''}.`,'#8fe08a');save();csFlush(true);
+  later(2,()=>{if(MPX.tr===T){mpxW(`/mp/c/${T.cell}/x/${T.id}`,undefined,'DELETE');MPX.tr=null}});if(panel==='trade')closePanel();hud();return}
+ if(panel==='trade'&&tickN%2===0)renderPanel()}
+function mpxPanel(T_,b){
+ if(panel==='player'){const o=mpxPeer(MPX.sel);if(!o){closePanel();return true}T_.textContent=`${CLSN[o.c]} ${o.n}`;
+  const inG=MPX.grp&&o.gp===MPX.grp.id;b.innerHTML=`<p>Level ${o.lv} · ⭐ ${o.rb} rebirths${inG?' · 👥 in your group':''}</p><p><button class="btn" data-mpx="g" ${inG?'disabled':''}>👥 Invite to group</button> <button class="btn" data-mpx="t">🤝 Trade</button></p>`;return true}
+ if(panel==='mpinv'){const v=MPX.inv;if(!v){closePanel();return true}T_.textContent=v.k==='g'?'👥 Group invite':'🤝 Trade request';
+  b.innerHTML=`<p><b>${v.n}</b> ${v.k==='g'?'invites you to join their group. Group members near each other share XP from monsters they fight.':'wants to trade with you.'}</p><p><button class="btn" data-mpx="yes">✅ Accept</button> <button class="btn" data-mpx="no">❌ Decline</button></p>`;return true}
+ if(panel==='group'){T_.textContent='👥 Your group';const L=mpxMembers();b.innerHTML=MPX.grp?`<p>${MPX.grp.leader===MPS.id?'You lead this group.':'You are a member.'} Members near you:</p>`+(L.length?L.map(o=>`<p>${CLSN[o.c]} <b>${o.n}</b> · Lv ${o.lv}</p>`).join(''):'<p>Nobody from your group is nearby.</p>')+`<p><small>If a group member hits a monster and it dies near you, you get half the XP even without hitting it. Tap another hero to invite them (up to 4).</small></p><p><button class="btn" data-mpx="leave">🚪 Leave group</button></p>`:'<p>You are not in a group. Tap another hero to invite them.</p>';return true}
+ if(panel==='trade'){const T=MPX.tr;if(!T){closePanel();return true}const o=mpxPeer(T.with)||{n:'?'},ot=mpxOther()||{};T_.textContent=`🤝 Trade with ${o.n}`;
+  const cnt={};for(const k of S.inv)cnt[k]=(cnt[k]||0)+1;for(const k of T.it)cnt[k]--;const mine=Object.keys(cnt).filter(k=>cnt[k]>0&&ITEMS[k]);
+  const lst=(a)=>a.length?a.map((k,i)=>`<span class="tchip" data-mpx="rm" data-i="${i}">${itemImg(k,22)} ${ITEMS[k].n}</span>`).join(' '):'<i>nothing</i>';
+  const lst2=(a)=>a.length?a.map(k=>`<span class="tchip">${itemImg(k,22)} ${ITEMS[k].n}</span>`).join(' '):'<i>nothing</i>';
+  b.innerHTML=`<p><b>You give</b> (tap to remove): ${lst(T.it)} · 🪙 <input id="trc" type="number" min="0" max="${S.coins}" value="${T.c}" style="width:110px"> ${T.r?'✅ ready':''}</p>
+  <p><b>${o.n} gives</b>: ${lst2(T.oit||[])} · 🪙 ${T.oc||0} ${ot.r?'✅ ready':''}</p>
+  <p><button class="btn" data-mpx="ready" ${T.r?'disabled':''}>👍 Ready</button> <button class="btn" data-mpx="ok" ${T.r&&ot.r&&!T.ok?'':'disabled'}>🤝 Confirm${T.ok?' (waiting…)':''}</button> <button class="btn" data-mpx="cancel">❌ Cancel</button></p>
+  <p><small>Both press Ready, then both Confirm. If anything changes, both have to press Ready again.</small></p><p><b>Your bag</b> (tap to offer):</p><p>${mine.map(k=>`<span class="tchip" data-mpx="add" data-k="${k}">${itemImg(k,22)} ${ITEMS[k].n}${cnt[k]>1?' ×'+cnt[k]:''}</span>`).join(' ')||'<i>empty</i>'}</p>`;
+  const ci=b.querySelector('#trc');ci.onkeydown=e=>e.stopPropagation();ci.onchange=()=>{T.c=Math.max(0,Math.min(S.coins,Math.floor(+ci.value||0)));T.r=0;T.ok=0;T.h='';mpxTradeW();renderPanel()};return true}
+ return false}
+function mpxClick(el){const a=el.dataset.mpx,T=MPX.tr;
+ if(a==='g'||a==='t')return mpxInvite(MPX.sel,a);if(a==='yes')return mpxAnswer(true);if(a==='no')return mpxAnswer(false);if(a==='leave')return mpxLeave();
+ if(!T)return;if(a==='cancel')return mpxTradeCancel();
+ if(a==='add'&&T.it.length<20){T.it.push(el.dataset.k);T.r=0;T.ok=0;T.h=''}
+ if(a==='rm'){T.it.splice(+el.dataset.i,1);T.r=0;T.ok=0;T.h=''}
+ if(a==='ready'){T.r=1}
+ if(a==='ok'){const ot=mpxOther()||{};if(!mpxHave(T.it)||S.coins<T.c){msg('You do not have these items or coins any more.','#ff9090');return}if(!mpxFits(T.oit||[],T.it)){msg('Your bag is too full for this trade.','#ff9090');return}T.ok=1;T.h=mpxHash({it:T.it,c:T.c},{it:T.oit||[],c:T.oc||0})}
+ mpxTradeW();renderPanel()}
+/* Gruppen-Anzeige am Rand */
+function mpxHud(){if(!MPX.el){const e=document.createElement('div');e.id='grp';e.style.cssText='position:fixed;left:8px;top:calc(150px + env(safe-area-inset-top));z-index:5;font:bold 11px system-ui;color:#fff;text-shadow:0 1px 2px #000;pointer-events:auto;cursor:pointer';e.onclick=()=>openPanel('group');document.body.appendChild(e);MPX.el=e}
+ const L=mpxMembers();if(!MPX.grp||!L.length){MPX.el.style.display='none';return}MPX.el.style.display='';
+ MPX.el.innerHTML='👥 Group'+L.map(o=>{const f=clamp((o.hp||0)/(o.mx||Math.max(o.hp||1,1)),0,1);return`<div style="margin-top:3px">${CLSN[o.c].split(' ')[0]} ${o.n}<div style="width:90px;height:4px;background:#300;border-radius:2px"><div style="width:${f*90}px;height:4px;background:${f>.5?'#43d047':f>.25?'#e8c030':'#e04040'};border-radius:2px"></div></div></div>`}).join('')}
+setInterval(()=>{try{mpxCheckInv();mpxTradeTick();mpxHud()}catch(e){}},600);
+$('pbody').addEventListener('click',e=>{const el=e.target.closest('[data-mpx]');if(!el)return;e.stopPropagation();mpxClick(el)});
 wbInit();mpmInit();csBoot();
 requestAnimationFrame(frame);
 }
