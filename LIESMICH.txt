@@ -51,6 +51,17 @@ Firebase einrichten (einmalig, ca. 15 Minuten, kostenlos)
    Diese Werte sind nicht geheim, sie dürfen öffentlich auf GitHub stehen. Geschützt wird alles über die Regeln.
 6. Fertig: Beim Start erscheint "Sign in with Google".
 
+Mehrspieler (Stufe 1 + 2)
+-------------------------
+- Alle angemeldeten Spieler sehen sich überall in der Welt, mit Name, Klasse, Level und Ausrüstung.
+- Chat über den 💬-Knopf: Nachrichten erscheinen als Sprechblase und im Chatfenster bei allen Spielern in der Nähe.
+- Gemeinsame Monster: Alle sehen dieselben Monster und können sie zusammen besiegen. Wer Schaden gemacht hat,
+  bekommt seinen Anteil XP und würfelt seine eigene Beute.
+- Wichtig: Nach diesem Update die Regeln aus firebase-regeln.json NEU in Firebase einfügen und veröffentlichen
+  (der Abschnitt "mp" hat sich geändert).
+- Kostenloser Tarif: bis 100 gleichzeitige Verbindungen und 10 GB Download pro Monat. Für einige Dutzend
+  Spieler reicht das; bei vielen Spielern jeden Tag stundenlang wird der Blaze-Tarif nötig.
+
 Der Weltboss
 ------------
 - Morgrath der Schreckensritter steht in den Tyrannen-Ödlanden (Dino-Tal), auf der Karte mit ⚔️ markiert.

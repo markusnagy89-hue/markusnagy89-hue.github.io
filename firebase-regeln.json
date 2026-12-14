@@ -7,36 +7,92 @@
         ".read": "auth != null && auth.uid === $uid",
         ".write": "auth != null && auth.uid === $uid",
         ".validate": "newData.hasChildren(['v', 'ts', 'blob', 'pr', 'c'])",
-        "v": { ".validate": "newData.val() === 1" },
-        "ts": { ".validate": "newData.val() === now" },
-        "blob": { ".validate": "newData.isString() && newData.val().length < 400000" },
-        "pr": { ".validate": "newData.isNumber() && newData.val() >= 0 && ((!data.exists() && newData.val() <= 100) || (data.exists() && newData.val() <= data.val() + 100))" },
+        "v": {
+          ".validate": "newData.val() === 1"
+        },
+        "ts": {
+          ".validate": "newData.val() === now"
+        },
+        "blob": {
+          ".validate": "newData.isString() && newData.val().length < 400000"
+        },
+        "pr": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && ((!data.exists() && newData.val() <= 100) || (data.exists() && newData.val() <= data.val() + 100))"
+        },
         "c": {
           "$cls": {
             ".validate": "$cls === 'knight' || $cls === 'archer' || $cls === 'mage'",
-            "rb": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 150 && ((!data.exists() && newData.val() <= 1) || (data.exists() && newData.val() <= data.val() + 1))" },
-            "coins": { ".validate": "newData.isNumber() && newData.val() >= 0 && ((!data.exists() && newData.val() <= 100000) || (data.exists() && newData.val() <= data.val() + (now - root.child('saves').child($uid).child('ts').val()) * 20 + 1000000))" },
-            "xp": {
-              "$sk": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3363750 && ((!data.exists() && newData.val() <= 500000) || (data.exists() && newData.val() <= data.val() + (now - root.child('saves').child($uid).child('ts').val()) * 15 + 500000))" }
+            "rb": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 150 && ((!data.exists() && newData.val() <= 1) || (data.exists() && newData.val() <= data.val() + 1))"
             },
-            "$other": { ".validate": false }
+            "coins": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && ((!data.exists() && newData.val() <= 100000) || (data.exists() && newData.val() <= data.val() + (now - root.child('saves').child($uid).child('ts').val()) * 20 + 1000000))"
+            },
+            "xp": {
+              "$sk": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3363750 && ((!data.exists() && newData.val() <= 500000) || (data.exists() && newData.val() <= data.val() + (now - root.child('saves').child($uid).child('ts').val()) * 15 + 500000))"
+              }
+            },
+            "$other": {
+              ".validate": false
+            }
           }
         },
-        "$other": { ".validate": false }
+        "$other": {
+          ".validate": false
+        }
       }
     },
     "wb": {
       "dread": {
         ".read": true,
-        "life":   { ".write": "auth != null", ".validate": "newData.isNumber() && newData.val() >= 0" },
-        "deadAt": { ".write": "auth != null", ".validate": "newData.isNumber()" },
-        "reg":    { ".write": "auth != null", ".validate": "newData.isNumber() && newData.val() >= 0" },
-        "fs":     { ".write": "auth != null", ".validate": "newData.isNumber()" },
+        "life": {
+          ".write": "auth != null",
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "deadAt": {
+          ".write": "auth != null",
+          ".validate": "newData.isNumber()"
+        },
+        "reg": {
+          ".write": "auth != null",
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "fs": {
+          ".write": "auth != null",
+          ".validate": "newData.isNumber()"
+        },
         "players": {
           "$pid": {
             ".write": "auth != null && auth.uid === $pid",
             ".validate": "newData.hasChildren(['t'])",
-            "d": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2000000" }
+            "d": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2000000"
+            }
+          }
+        }
+      }
+    },
+    "mp": {
+      "c": {
+        "$cell": {
+          ".read": true,
+          "p": {
+            "$uid": {
+              ".write": "auth != null && (auth.uid === $uid || (!newData.exists() && data.child('t').val() < now - 60000))",
+              ".validate": "newData.hasChildren(['n', 'x', 'y', 't']) && newData.child('t').val() === now && newData.child('n').isString() && newData.child('n').val().length <= 16 && (!newData.child('m').exists() || (newData.child('m').isString() && newData.child('m').val().length <= 80))"
+            }
+          },
+          "m": {
+            ".write": "auth != null",
+            "$mid": {
+              ".validate": "newData.hasChildren(['x', 'y', 'h', 'l'])"
+            }
+          },
+          "h": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid"
+            }
           }
         }
       }
