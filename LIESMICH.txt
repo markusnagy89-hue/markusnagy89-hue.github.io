@@ -1,35 +1,64 @@
-EMBERFALL – App-Paket (Stand 13.12.2026)
+EMBERFALL – App-Paket (Stand 14.12.2026)
 ==========================================
 
-Inhalt
-------
-index.html          Startseite des Spiels
-css/style.css       Aussehen (Farben, Leisten, Menüs)
-js/game.js          Das komplette Spiel
-manifest.json       App-Infos für Android/Play Store (Paket-ID: com.markusnagy.emberfall)
-sw.js               Service Worker – schneller Start und Offline-Spielen
-icons/              App-Symbole (192, 512 und "maskable" 512)
-privacy.html        Datenschutzerklärung (für den Play Store nötig)
-.well-known/assetlinks.json   Verbindung Webseite <-> App (Fingerabdruck noch eintragen!)
-.nojekyll           Damit GitHub Pages den Ordner .well-known veröffentlicht
-store/              Bilder für den Store-Eintrag (Feature-Grafik 1024x500, 3 Screenshots 1080x1920)
+NEU: Spielstände liegen nur noch auf dem Server
+-----------------------------------------------
+- Spieler melden sich mit ihrem Google-Konto an. Ohne Anmeldung startet das Spiel nicht.
+- Der Spielstand wird in der Firebase Realtime Database gespeichert (etwa alle 20 Sekunden,
+  sofort nach einer Wiedergeburt und beim Schließen der App).
+- Export/Import und die Speicherung auf dem Gerät gibt es nicht mehr. Alte Geräte-Spielstände
+  werden beim Start gelöscht – alle fangen neu an.
+- Schutz gegen Cheater über die Firebase-Regeln (firebase-regeln.json):
+  * Jeder kann nur seinen eigenen Spielstand lesen und schreiben.
+  * Wiedergeburten: höchstens +1 pro Speichern, maximal 150.
+  * XP pro Skill: höchstens bis Level 300, und nur so schnell, wie man im Spiel realistisch levelt.
+  * Münzen und Sternkristalle dürfen nur begrenzt schnell steigen.
+  * Ein neuer Spielstand muss wie ein frischer Charakter aussehen.
+  * Beim Weltboss darf jeder nur seinen eigenen Eintrag schreiben, Schaden ist nach oben begrenzt.
+  Inventar, Ausrüstung und Kampfabläufe prüft der Server nicht – dafür bräuchte es Cloud Functions
+  (Blaze-Tarif).
 
-So lädst du es auf GitHub Pages hoch
-------------------------------------
+Dateien hochladen
+-----------------
 1. Zip entpacken.
-2. Im GitHub-Repository "markusnagy89-hue.github.io" die alten Spieldateien löschen.
-3. Den INHALT des Ordners "Emberfall" hochladen (nicht den Ordner selbst):
-   "Add file" -> "Upload files" -> alle Dateien und Ordner hineinziehen -> "Commit changes".
-   Wichtig: Der versteckte Ordner ".well-known" und die Datei ".nojekyll" müssen mit hoch.
-   Am Mac/Windows versteckte Dateien sichtbar machen oder sie einzeln per "Create new file" anlegen.
-4. Nach 1–2 Minuten ist das Spiel unter https://markusnagy89-hue.github.io/ erreichbar.
-   Datenschutz: https://markusnagy89-hue.github.io/privacy.html
+2. Im Repository "markusnagy89-hue.github.io" auf "Add file" -> "Upload files", alle Dateien hineinziehen
+   -> "Commit changes".
+3. Die Datei Emberfall-100-Prozent.json im Repository löschen (Datei anklicken -> Papierkorb-Symbol).
+   Spielstände per Datei gibt es nicht mehr.
+WICHTIG: Erst Firebase einrichten (unten), sonst zeigt das Spiel nur "Play without saving".
 
-assetlinks.json
----------------
-Den SHA-256-Fingerabdruck findest du in der Play Console unter
-"Test und Release" -> "App-Integrität" -> "App-Signatur". Kopiere ihn und ersetze damit den
-Text HIER_DEN_SHA256_FINGERABDRUCK_AUS_DER_PLAY_CONSOLE_EINFUEGEN.
-Ohne diesen Eintrag zeigt die App oben eine Adressleiste.
+Firebase einrichten (einmalig, ca. 15 Minuten, kostenlos)
+--------------------------------------------------------
+1. https://console.firebase.google.com öffnen, "Projekt erstellen", Name z. B. "emberfall",
+   Google Analytics darf aus bleiben.
+2. Realtime Database: Links unter "Erstellen" -> "Realtime Database" -> "Datenbank erstellen",
+   Standort "Belgien (europe-west1)", "Im gesperrten Modus starten".
+   Reiter "Regeln": alles löschen, den Inhalt von firebase-regeln.json hineinkopieren -> "Veröffentlichen".
+3. Anmeldung: Links unter "Erstellen" -> "Authentication" -> "Jetzt starten" -> Reiter "Sign-in method"
+   -> "Google" aktivieren, Support-E-Mail auswählen -> Speichern.
+   Dann Reiter "Einstellungen" -> "Autorisierte Domains" -> "Domain hinzufügen":
+   markusnagy89-hue.github.io
+4. Web-App anlegen: Zahnrad oben links -> "Projekteinstellungen" -> unten bei "Meine Apps" das
+   Symbol </> (Web) -> Name "Emberfall" -> "App registrieren" (Hosting NICHT anhaken).
+   Es erscheint ein Code-Block mit firebaseConfig. Daraus brauchst du apiKey, authDomain,
+   projectId, appId und databaseURL.
+5. online-config.js öffnen (auf GitHub mit dem Stift-Symbol) und die Werte eintragen, z. B.:
+     apiKey: 'AIzaSy...',
+     authDomain: 'emberfall-1a2b3.firebaseapp.com',
+     projectId: 'emberfall-1a2b3',
+     appId: '1:1234567890:web:abc123',
+     databaseURL: 'https://emberfall-1a2b3-default-rtdb.europe-west1.firebasedatabase.app'
+   Diese Werte sind nicht geheim, sie dürfen öffentlich auf GitHub stehen. Geschützt wird alles über die Regeln.
+6. Fertig: Beim Start erscheint "Sign in with Google".
+
+Der Weltboss
+------------
+- Morgrath der Schreckensritter steht in den Tyrannen-Ödlanden (Dino-Tal), auf der Karte mit ⚔️ markiert.
+- Sein Schattenschild bricht nur, solange ein Gladiator, ein Mage und ein Archer gemeinsam in der Arena kämpfen.
+- Er greift immer den Gladiator an. Tanken kann ihn nur ein Gladiator mit Melee 300 und Hitpoints 300
+  (mit Essen als HP-Pots). Mage und Archer überleben nur wenige Treffer.
+- Muskelgedächtnis Level 150 reicht für den nötigen Schaden.
+- Nach 12 Minuten wird er rasend. Nach seinem Tod erscheint er nach 1 Stunde wieder.
+- Beute: Münzen, Erfahrung, Sternkristalle und mit 35 % Chance ein Teil des Dread-Knight-Sets.
 
 Die Paket-ID com.markusnagy.emberfall nie ändern.
