@@ -1,7 +1,7 @@
 {
   "id": "com.markusnagy.emberfall",
-  "name": "Emberfall",
-  "short_name": "Emberfall",
+  "name": "Morvandria RPG",
+  "short_name": "Morvandria",
   "description": "A pixel RPG adventure: fight monsters, gather, craft, farm and explore a huge world.",
   "start_url": "./index.html",
   "scope": "./",

@@ -1,4 +1,4 @@
-/* Emberfall Service Worker: holt immer die neueste Version aus dem Netz.
+/* Morvandria RPG Service Worker: holt immer die neueste Version aus dem Netz.
    Nur wenn das Netz fehlt, wird die zuletzt geladene Startseite gezeigt. Firebase und Google werden nie angefasst. */
 const CACHE='emberfall-shell-v1';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','./index.html'])).catch(()=>{}))});
